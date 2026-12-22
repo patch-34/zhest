@@ -1,0 +1,43 @@
+name: Publish ZHEST release
+
+on:
+  push:
+    branches: [main]
+    paths: ['Release_Notes.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check distribution and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          mapfile -t files < <(find downloads -maxdepth 1 -name 'ZHEST_*.zip')
+          [[ ${#files[@]} == 1 ]]
+          zip="${files[0]}"
+          [[ "$zip" =~ ^downloads/ZHEST_([0-9]+\.[0-9]+\.[0-9]+)\.zip$ ]]
+          version="${BASH_REMATCH[1]}"
+          grep -Fq "  $zip" SHA256SUMS
+          grep -Fq "ZHEST_$version.zip" Release_Notes.md
+          unzip -t "$zip"
+          for file in ZHEST/*; do unzip -p "$zip" "$file" | cmp "$file" -; done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish the verified ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "downloads/ZHEST_$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "ZHEST $VERSION — Battery" \
+            --notes-file Release_Notes.md
