@@ -1,5 +1,5 @@
 desc:ZHEST (Battery)
-// 1.2.4. The cell is always in circuit, including while the editor is closed.
+// 1.2.5. Three minutes of playing time per battery, including release tails.
 // Reworked from Retro Chiptune Synth.
 // Tap the blank audition area on the lid for a test note. Hold the red button or move CC1 for battery sag.
 tags:instrument synth chiptune
@@ -36,12 +36,10 @@ seed=112; arp=128; serial=144; slope=160; pitch=176; last=192;
 down=256; strength=2400; bends=4600; events=5000;
 memset(0,0,events);
 seq=0; pv=slider3; pad=0; cookie=0; testleft=0; audition=0;
-// The battery lives in the audio engine. Neither the editor nor MIDI
-// controls the clock. Persist the charge, not an absolute date or time.
+// Store seconds for project recall and sample-rate changes.
 ext_noinit=1;
 capacity=180;
 !cell_ready ? (remaining=capacity; cell_ready=1;);
-deadline=time_precise()+remaining;
 prev_rate=0; exhausted=remaining<=0; power_gain=1;
 boot_ticket=boot_request;
 function rates() (
@@ -70,7 +68,7 @@ function reboot() (
   cutoff_recover=power_gain;
   cutoff_steps=max(1,floor(0.012*srate));
   remaining=capacity; ticks=floor(capacity*srate+0.5);
-  deadline=time_precise()+capacity; exhausted=0;
+  exhausted=0;
 );
 tail_size=-1;
 function blep(x,d) local(u) (
@@ -150,7 +148,6 @@ file_avail(0)<0 ? (
   file_var(0,saved_secs);
   remaining=max(0,min(180,saved_secs));
   cell_ready=1; exhausted=remaining<=0; prev_rate=0;
-  deadline=time_precise()+remaining;
   killvoices(); recover_left=cutoff_steps=detuning=0; power_gain=1;
 );
 @slider
@@ -165,14 +162,7 @@ boot_ticket!=boot_request ? (
   boot_ticket=boot_request;
   reboot();
 );
-// The sample clock keeps offline renders deterministic. A wall deadline
-// also accounts for the host pausing audio callbacks while idle.
-!exhausted ? (
-  left_wall=deadline-time_precise();
-  left_wall < remaining-0.15 ? ticks=min(ticks,max(0,floor(left_wall*srate+0.5)));
-  ticks<=0 ? poweroff();
-);
-remaining=ticks/srate;
+!exhausted && ticks<=0 ? poweroff();
 
 pv!=slider3 ? (
   j=0; loop(N,silence(j);j+=1;);
@@ -277,7 +267,12 @@ dc=raw-prev+blocker*dc; prev=raw;
 peak=abs(dc);
 spl0=spl1=peak<0.78 ? dc : sign(dc)*(0.78+0.20*(1-1/(1+5*(peak-0.78))));
 
-ticks-=1;
+// The envelope meter is positive while any voice sounds, including release.
+// Spend once per frame, independent of polyphony, phase and output level.
+meter>0 ? (
+  ticks-=1;
+  remaining=ticks/srate;
+);
 power_gain=min(1,ticks/(0.012*srate));
 cutoff_steps>0 ? (
   cutoff_steps-=1;

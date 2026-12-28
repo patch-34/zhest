@@ -1,0 +1,36 @@
+name: JSFX battery checks
+on:
+  push:
+    branches: [jsfx-1.2.5, main]
+    paths: ['ZHEST/**', '.github/checks/jsfx/**', '.github/workflows/jsfx.yml', 'SHA256SUMS']
+permissions:
+  contents: read
+jobs:
+  battery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jpcima/ysfx
+          ref: 8077347ccf4115567aed81400281dca57acbb0cc
+          submodules: recursive
+          path: ysfx
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 71633e44c23250699a21532cdbb5f5d050fb6f39
+          sparse-checkout: |
+            Native
+            Checks/0.3.0
+          path: reference
+          persist-credentials: false
+      - name: Compile JSFX in ysfx and compare battery life to Native 0.3.0
+        run: |
+          sha256sum ZHEST/ZHEST.jsfx
+          cmake -S .github/checks/jsfx -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target check_cell --parallel 3
+          ./build/check_cell
