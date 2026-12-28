@@ -1,8 +1,23 @@
-# ZHEST Native 0.1.0 · AU + VST3 for macOS
+# ZHEST Native 0.2.0 · AU + VST3 for macOS
 
-Experimental C++17 port of ZHEST (Battery) 1.2.4 in the `native-mac` branch. The JSFX and its ReaPack installation are independent. This is a local development build. The 16 sound controls have a compact test panel. The three illustrated cases are still exclusive to the JSFX.
+Experimental C++17 port of ZHEST (Battery) 1.2.4 in the `native-mac` branch. The JSFX and its ReaPack installation are independent. This is a local development build. The AU and VST3 embed the three original PNG panels. The 16 existing sound parameters keep their IDs. Case is a new, independent choice saved with each instance.
 
 [Инструкция по-русски](#сборка-на-маке)
+
+## From 0.1.0
+
+Close the host. Run these commands in the existing checkout and press **y** to install.
+
+```bash
+cd "$HOME/ZHEST-native-mac" &&
+git pull --ff-only &&
+bash Native/Build.command &&
+bash Native/Install.command
+```
+
+Click the folded lower-right corner to look under the lid. Click the name beside **CASE** to cycle Board, Radio and Tape. **CLOSE** returns to the chosen face. Click a choice, drag a number horizontally or vertically, or use the wheel. Hold Shift for fine dragging.
+
+The three switches cycle waveform, arpeggio and bit depth. Hover to see their symbols. Scroll over waveform to adjust pulse duty. Drag up on the big knob for output and the small one for release. Hold the red button for glitch. Recharge with the small yellow button on Board or the small black button on Radio and Tape. For a test note click the plain strip above the red button on Board, the space below the dial on Radio or the speaker grille on Tape.
 
 ## Local build
 
@@ -23,9 +38,20 @@ Quit your DAW. From the same directory run `bash Install.command` and confirm wi
 - `~/Library/Audio/Plug-Ins/Components/P34 ZHEST.component`
 - `~/Library/Audio/Plug-Ins/VST3/P34 ZHEST.vst3`
 
-Restart the host, rescan and look for **P34 ZHEST**. Optional Apple AU validation uses `auval -v aumu Zhst Ptch`. If the component has just been installed and is missing from the registry, log out and back in, then try again.
+Restart the host, rescan and look for **P34 ZHEST**. In REAPER, check that the VST search paths include the user folder `~/Library/Audio/Plug-Ins/VST3`. Optional Apple AU validation uses `auval -v aumu Zhst Ptch`. If the component has just been installed and is missing from the registry, log out and back in, then try again.
 
 ## Сборка на Маке
+
+**Если у тебя уже есть 0.1.0**, закрой DAW и выполни этот блок в Терминале. Подтверди установку клавишей **y** и нажми Enter. Предыдущие версии обоих плагинов сохранятся в `~/Library/Application Support/patch34/ZHEST/Backups/`.
+
+```bash
+cd "$HOME/ZHEST-native-mac" &&
+git pull --ff-only &&
+bash Native/Build.command &&
+bash Native/Install.command
+```
+
+**Первая установка**
 
 1. Если уже установлены Command Line Tools и работает `clang++`, достаточно добавить [CMake](https://cmake.org/download/). Выбери стабильный **macOS universal .dmg**, перетащи CMake в «Программы» и один раз открой его через Finder. Домашний каталог и системные пути менять не нужно.
 2. Для первой сборки вставь блок с `git clone` выше в Терминал. Git скачает только ветку native-mac в папку ZHEST-native-mac в твоём домашнем каталоге. Скрипт сам скачает JUCE и проверит движок на 44,1, 48 и 96 кГц. При успешной сборке откроется папка с AU и VST3. До установки их можно просто удалить.
@@ -37,23 +63,26 @@ bash "$HOME/ZHEST-native-mac/Native/Install.command"
 
 4. Запусти REAPER и найди **P34 ZHEST** в FX. Если список не обновился, запусти повторное сканирование новых плагинов. Каждую версию проверяй по очереди в новом проекте.
 
-### Первая проверка
+Если в REAPER видна только версия AU, в Preferences → Plug-ins → VST добавь через Edit path list пользовательскую папку `~/Library/Audio/Plug-Ins/VST3`. Сохрани остальные пути и запусти поиск новых плагинов.
 
-- Запусти воспроизведение с включённым звуком на дорожке. Нажми **Play note**. Тестовая нота длится 0,8 секунды плюс Release. Если хост приостановил обработку, возобнови её или подай MIDI на дорожку.
-- Удерживай MIDI-ноту и нажми **Hold for glitch**. Отпусти кнопку и проверь возврат высоты. Колесо модуляции CC1 и Manual glitch тоже влияют на этот эффект.
-- При оставшемся заряде меньше 54 секунд строй начинает плыть. Нажми **Recharge** на звучащей ноте. Голос должен вернуться в строй без повторной атаки.
-- При нулевом заряде инструмент замолкает. После **Recharge** возьми ноту заново. У каждого экземпляра свой заряд, он сохраняется вместе с настройками проекта. При офлайн-рендере расход идёт по отсчётам.
-- Сравни AU и VST3 на одном MIDI-фрагменте. Старые проекты с JSFX не превращаются автоматически в проекты с новым плагином. Для сравнения звука начни с одинаковых параметров и полной батарейки.
+### Как открыть крышку
 
-### Обновление
+Нажми на загнутый правый нижний угол. Под крышкой щёлкни по названию рядом с **CASE**, чтобы сменить корпус. Кнопка **CLOSE** закроет крышку. Выбор сохраняется в проекте отдельно для каждого экземпляра.
 
-```bash
-cd "$HOME/ZHEST-native-mac" &&
-git pull --ff-only &&
-bash Native/Build.command
-```
+| Корпус | Тестовая нота | Перезарядка | Заряд |
+| --- | --- | --- | --- |
+| Board | Свободная полоса под ручками | Жёлтая кнопка | Лампочка |
+| Radio | Свободное место под шкалой | Чёрная кнопка справа от шкалы | Стрелка |
+| Tape | Решётка динамика | Чёрная кнопка под красной | Сегменты |
 
-После успешной сборки повтори установку. Если сборка прервалась, для диагностики пригодится файл `~/ZHEST-native-mac/Native/build.log`. Перед отправкой лога можно убрать имя пользователя из путей.
+- Три переключателя меняют форму волны, арпеджио и разрядность. Наведи курсор, чтобы увидеть текущий символ. Колесо над первым переключателем меняет скважность импульса.
+- Большая ручка задаёт громкость, маленькая регулирует Release. Тяни вверх или вниз, для точной настройки удерживай Shift.
+- Под крышкой щёлкай по вариантам или тяни числовые поля вправо и вверх для увеличения значения. Работает и колесо.
+- Удерживай красную кнопку на звучащей ноте. Отпусти и проверь, как возвращается строй. Колесо модуляции CC1 и Manual glitch тоже влияют на эффект.
+- Когда остаётся меньше 54 секунд, строй начинает плыть. Замени батарейку, пока нота звучит. При полном разряде придётся взять ноту заново.
+- Для тестовой ноты хост должен обрабатывать звук на дорожке. Если обработка остановлена, включи воспроизведение.
+
+Если сборка прервалась, для диагностики пригодится файл `~/ZHEST-native-mac/Native/build.log`. Перед отправкой лога можно убрать имя пользователя из путей.
 
 ## Engine checks without JUCE or CMake
 
@@ -65,4 +94,4 @@ clang++ -std=c++17 -O2 Native/Tests.cpp -o Native/build/CheckEngineLocal &&
 Native/build/CheckEngineLocal
 ```
 
-The checks cover silence, note lifetimes, four oscillators, voice stealing, mono fallback, battery expiry, recharge and audition. They do not prove sample identity with JSFX, host state recall, or UI behaviour. Those require separate DAW tests.
+The checks cover silence, note lifetimes, four oscillators, voice stealing, mono fallback, battery expiry, recharge and audition. The panel job exercises the editor with synthetic mouse events, saves PNGs and checks a processor state round trip. Compare sound, automation and window behaviour inside the host separately.

@@ -1,6 +1,6 @@
 # ZHEST · ЖЕСТЬ
 
-> **native-mac · 0.1.0** — [Build the experimental AU and VST3 locally · Инструкция по сборке](NATIVE_MAC.md). The downloads below contain the original JSFX.
+> **native-mac · 0.2.0** — [Build the experimental AU and VST3 locally · Инструкция по сборке](NATIVE_MAC.md). The downloads below contain the original JSFX.
 
 **An 8-bit synth in a tin can for REAPER.** Runs for three minutes. Two if you spend a minute deciding what to play.
 
