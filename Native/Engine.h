@@ -115,6 +115,7 @@ class Engine {
     }
 public:
     Engine() { prepare(48000,capacity,0); }
+    bool glitchActive() const { return sag>.16; }
     double seconds() const { return ticks/sr; }
     void resetVoices() { kill(); }
     void prepare(double sampleRate,double secondsLeft,double now) {

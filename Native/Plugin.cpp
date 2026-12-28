@@ -1,6 +1,7 @@
-// ZHEST Native, macOS prototype 0.1.0
+// ZHEST Native, macOS prototype 0.2.0
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "Engine.h"
+#include "BinaryData.h"
 #include <chrono>
 
 namespace {
@@ -47,6 +48,9 @@ APVTS::ParameterLayout makeLayout() {
                 j::AudioParameterFloatAttributes{}.withLabel(s.unit)));
         }
     }
+    // Append the cosmetic parameter without renumbering the v1 sound controls.
+    layout.add(std::make_unique<j::AudioParameterChoice>(j::ParameterID{"case",2},"Case",
+        j::StringArray{"Board","Radio","Tape"},0));
     return layout;
 }
 double nowSeconds() {
@@ -60,7 +64,7 @@ class Processor final : public j::AudioProcessor {
     std::atomic<bool> resetRequested{false};
 public:
     APVTS params{*this,nullptr,"ZHEST",makeLayout()};
-    std::atomic<bool> test{false},charge{false},pad{false};
+    std::atomic<bool> test{false},charge{false},pad{false},sagVisible{false};
     Processor() : AudioProcessor(BusesProperties().withOutput("Output",j::AudioChannelSet::stereo(),true)) {
         for (int i=0;i<zhest::count;++i) raw[i]=params.getRawParameterValue(specs[i].id);
     }
@@ -124,6 +128,7 @@ public:
         }
         renderTo(n);
         midi.clear();
+        sagVisible.store(engine.glitchActive());
         published.store(engine.seconds());
         expiry.store(now+engine.seconds()+n/getSampleRate());
     }
@@ -143,95 +148,8 @@ public:
     }
 };
 
-class Editor final : public j::AudioProcessorEditor, private j::Timer {
-    Processor& synth;
-    std::array<j::Label,zhest::count> labels;
-    std::array<j::ComboBox,zhest::count> menus;
-    std::array<j::Slider,zhest::count> sliders;
-    std::array<std::unique_ptr<APVTS::SliderAttachment>,zhest::count> sliderLinks;
-    std::array<std::unique_ptr<APVTS::ComboBoxAttachment>,zhest::count> choiceLinks;
-    j::TextButton preview{"Play note"}, glitchPad{"Hold for glitch"}, recharge{"Recharge"};
-    static constexpr auto ink=0xfff3edd8u, lime=0xffcbe968u;
-public:
-    explicit Editor(Processor& p) : AudioProcessorEditor(p),synth(p) {
-        setOpaque(true);
-        setSize(706,462);
-        constexpr int order[]{0,1,2,3,4,5,6,12,7,9,8,10,11,13,14,15};
-        for (int k=0;k<zhest::count;++k) {
-            const int i=order[k],x=19+(k/8)*344,y=83+(k%8)*38;
-            const auto& spec=specs[i];
-            auto& label=labels[i];
-            addAndMakeVisible(label);
-            label.setText(spec.name,j::dontSendNotification);
-            label.setColour(j::Label::textColourId,j::Colour(ink));
-            label.setBounds(x,y,105,29);
-            if (*spec.options) {
-                auto& menu=menus[i];
-                menu.addItemList(j::StringArray::fromTokens(j::String(spec.options),"|",""),1);
-                menu.setBounds(x+109,y,205,29);
-                menu.setColour(j::ComboBox::backgroundColourId,j::Colour(0xff363c37));
-                menu.setColour(j::ComboBox::outlineColourId,j::Colour(0xff50584f));
-                menu.setTitle(spec.name);
-                addAndMakeVisible(menu);
-                choiceLinks[i]=std::make_unique<APVTS::ComboBoxAttachment>(p.params,spec.id,menu);
-            } else {
-                auto& slider=sliders[i];
-                slider.setSliderStyle(j::Slider::LinearHorizontal);
-                slider.setTextBoxStyle(j::Slider::TextBoxRight,false,75,26);
-                slider.setTextValueSuffix(spec.unit);
-                slider.setBounds(x+102,y,214,29);
-                slider.setColour(j::Slider::thumbColourId,j::Colour(lime));
-                slider.setColour(j::Slider::trackColourId,j::Colour(0xff9cab78));
-                slider.setColour(j::Slider::textBoxOutlineColourId,j::Colour(0xff454c44));
-                slider.setTitle(spec.name);
-                addAndMakeVisible(slider);
-                sliderLinks[i]=std::make_unique<APVTS::SliderAttachment>(p.params,spec.id,slider);
-            }
-        }
-        for (auto* b : {&preview,&glitchPad,&recharge}) addAndMakeVisible(*b);
-        preview.setBounds(22,405,160,36);
-        glitchPad.setBounds(191,405,174,36);
-        recharge.setBounds(525,405,159,36);
-        preview.setColour(j::TextButton::buttonColourId,j::Colour(0xff414e40));
-        glitchPad.setColour(j::TextButton::buttonColourId,j::Colour(0xffa63620));
-        recharge.setColour(j::TextButton::buttonColourId,j::Colour(0xffefbd57));
-        recharge.setColour(j::TextButton::textColourOffId,j::Colour(0xff211d11));
-        preview.onClick=[this]{synth.test.store(true);};
-        glitchPad.onStateChange=[this]{synth.pad.store(glitchPad.isDown());};
-        recharge.onClick=[this]{synth.charge.store(true);};
-        startTimerHz(12);
-    }
-    ~Editor() override {
-        stopTimer();
-        glitchPad.onStateChange=nullptr;
-        synth.pad.store(false);
-    }
-    void timerCallback() override { repaint(340,0,366,74); }
-    void paint(j::Graphics& g) override {
-        g.fillAll(j::Colour(0xff222824));
-        g.setColour(j::Colour(0xff161b18));
-        g.fillRect(0,0,getWidth(),66);
-        g.setColour(j::Colour(ink));
-        g.setFont(j::FontOptions(30.f,j::Font::bold));
-        g.drawText("ZHEST",22,0,122,66,j::Justification::centredLeft);
-        g.setFont(15.f);
-        g.setColour(j::Colour(0xffadb5a4));
-        g.drawText("patch34   /   0.1.0",138,2,190,66,j::Justification::centredLeft);
-        auto seconds=synth.secondsLeft();
-        auto q=seconds/zhest::capacity;
-        auto c=j::Colour(q<.3 ? 0xffff603a : q<.5 ? 0xfff4ae34 : lime);
-        for (int k=0;k<20;++k) {
-            int x=372+11*k;
-            g.setColour(j::Colour(0xff384139)); g.fillRect(x,24,8,18);
-            g.setColour(c); g.fillRect(x,24,int(std::ceil(8*std::clamp(q*20-k,0.,1.))),18);
-        }
-        int s=int(std::ceil(seconds));
-        g.setColour(c);
-        g.setFont(j::FontOptions(19.f,j::Font::bold));
-        g.drawText(s==0 ? j::String("EMPTY") : j::String::formatted("%d:%02d",s/60,s%60),
-                   591,0,90,66,j::Justification::centredRight);
-    }
-};
+#include "Panel.h"
+
 j::AudioProcessorEditor* Processor::createEditor() { return new Editor(*this); }
 } // namespace
 
