@@ -1,0 +1,19 @@
+name: ZHEST engine checks
+on:
+  push:
+    branches: [native-mac]
+    paths: ['Native/Engine.h', 'Native/Tests.cpp', '.github/workflows/engine.yml']
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run portable C++17 audio checks
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror Native/Tests.cpp -o "$RUNNER_TEMP/engine"
+          "$RUNNER_TEMP/engine"
