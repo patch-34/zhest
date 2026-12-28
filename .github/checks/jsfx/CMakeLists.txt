@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(ZhestBatteryCheck LANGUAGES C CXX ASM)
 set(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
-add_subdirectory("${ROOT}/ysfx" ysfx EXCLUDE_FROM_ALL)
 add_executable(check_cell battery.cpp)
 target_compile_features(check_cell PRIVATE cxx_std_17)
 target_include_directories(check_cell PRIVATE "${ROOT}/reference/Native")

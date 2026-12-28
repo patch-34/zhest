@@ -10,17 +10,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: jpcima/ysfx
           ref: 8077347ccf4115567aed81400281dca57acbb0cc
-          submodules: recursive
+          submodules: true
           path: ysfx
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: 71633e44c23250699a21532cdbb5f5d050fb6f39
           sparse-checkout: |
@@ -31,6 +31,8 @@ jobs:
       - name: Compile JSFX in ysfx and compare battery life to Native 0.3.0
         run: |
           sha256sum ZHEST/ZHEST.jsfx
-          cmake -S .github/checks/jsfx -B build -DCMAKE_BUILD_TYPE=Release
+          echo >> ysfx/CMakeLists.txt
+          echo 'add_subdirectory("../.github/checks/jsfx" battery)' >> ysfx/CMakeLists.txt
+          cmake -S ysfx -B build -DYSFX_PLUGIN=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build build --target check_cell --parallel 3
-          ./build/check_cell
+          ./build/battery/check_cell
