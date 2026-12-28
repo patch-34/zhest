@@ -1,0 +1,25 @@
+name: ZHEST native Mac
+on:
+  push:
+    branches: [native-mac]
+    paths: ['Native/**', '.github/workflows/native-mac.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: Native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test C++ engine with sanitizers
+        run: |
+          clang++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all Tests.cpp -o "$RUNNER_TEMP/zhest-check"
+          "$RUNNER_TEMP/zhest-check"
+      - name: Build AU and VST3 with local script
+        if: hashFiles('Native/Build.command') != ''
+        run: bash Build.command
