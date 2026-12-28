@@ -4,6 +4,16 @@ Experimental C++17 port of ZHEST (Battery) 1.2.4 in the `native-mac` branch. The
 
 [Инструкция по-русски](#сборка-на-маке)
 
+## Native editor
+
+These images come from the [JUCE editor check](https://github.com/patch-34/zhest/actions/runs/52388635792) on Linux at 680 × 340. The macOS font may differ slightly.
+
+| Board | Radio |
+| --- | --- |
+| ![Board](media/native-0.2.0/Board.jpg) | ![Radio](media/native-0.2.0/Radio.jpg) |
+| **Tape** | **Inside the lid** |
+| ![Tape](media/native-0.2.0/Tape.jpg) | ![Inside](media/native-0.2.0/Inside.jpg) |
+
 ## From 0.1.0
 
 Close the host. Run these commands in the existing checkout and press **y** to install.
