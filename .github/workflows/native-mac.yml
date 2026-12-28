@@ -7,7 +7,11 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
       run:
@@ -21,5 +25,12 @@ jobs:
           clang++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all Tests.cpp -o "$RUNNER_TEMP/zhest-check"
           "$RUNNER_TEMP/zhest-check"
       - name: Build AU and VST3 with local script
-        if: hashFiles('Native/Build.command') != ''
         run: bash Build.command
+      - name: Validate AU on this disposable Mac
+        run: |
+          bash Install.command --ci
+          for attempt in 1 2 3; do
+            if auval -v aumu Zhst Ptch; then exit 0; fi
+            sleep 5
+          done
+          exit 1
