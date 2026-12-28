@@ -1,0 +1,44 @@
+name: ZHEST panel checks
+on:
+  push:
+    branches: [native-mac]
+    paths: ['Native/**', 'ZHEST/*.png', '.github/checks/panels/**', '.github/workflows/panels.yml']
+permissions:
+  contents: read
+jobs:
+  panels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and exercise the JUCE editor
+        env:
+          CC: clang
+          CXX: clang++
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth imagemagick libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev
+          cmake -S .github/checks/panels -B build-ui -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0"
+          cmake --build build-ui --target PanelCheck
+          mkdir previews
+          cd previews
+          xvfb-run -a ../build-ui/PanelCheck
+      - name: Save native panel captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZHEST-panels
+          path: previews/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Compact review images
+        run: |
+          cd previews
+          for name in Board Radio Tape Inside; do
+            echo "::group::$name thumbnail (JPEG)"
+            convert "$name.png" -quality 81 jpeg:- | base64 -w 960 | sed "s/^/preview-$name /"
+            echo "::endgroup::"
+          done
