@@ -1,0 +1,709 @@
+<REAPER_PROJECT 0.1 "7.86/OSX64" 0
+  ZOOM 30 0 0
+  CURSOR 0
+  TEMPO 120 4 4
+  SAMPLERATE 48000 0 0
+  RENDER_FILE "Render"
+  RENDER_PATTERN "ZHEST_4x"
+  RENDER_FMT 0 2 48000
+  RENDER_RANGE 1 0 32 0 1000
+  RENDER_STEMS 0
+  RENDER_SETTINGS 0 0 1 -1 0 0
+  <RENDER_CFG
+    ZXZhdxgAAA==
+  >
+  MARKER 1 0 "01 solo" 0 0 1 B 0 1
+  MARKER 2 2 "02 solo" 0 0 1 B 0 1
+  MARKER 3 4 "03 solo" 0 0 1 B 0 1
+  MARKER 4 6 "04 solo" 0 0 1 B 0 1
+  MARKER 5 8 "01 Glitch" 0 0 1 B 0 1
+  MARKER 6 12 "02 Glitch" 0 0 1 B 0 1
+  MARKER 7 16 "03 Output" 0 0 1 B 0 1
+  MARKER 8 20 "04 Output" 0 0 1 B 0 1
+  MARKER 9 24 "All clean" 0 0 1 B 0 1
+  MARKER 10 28 "Save test" 0 0 1 B 0 1
+  <TRACK
+    NAME "01  VST3  |  Glitch L"
+    PEAKCOL 32018788
+    VOLPAN 0.43 -0.65 -1 -1 1
+    MUTESOLO 0 0 0
+    AUTOMODE 0
+    ISBUS 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 2
+      LOOP 0
+      NAME "Solo 1"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 8
+      LENGTH 4
+      LOOP 0
+      NAME "Glitch 0 - 100 - 0"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 12
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 16
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 20
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 24
+      LENGTH 4
+      LOOP 0
+      NAME "All clean"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 28
+      LENGTH 4
+      LOOP 0
+      NAME "Save + recall"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 60
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 90 3c 54
+        E 590 80 3c 00
+        E 370 90 48 54
+        E 590 80 48 00
+        E 370 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "02  AU  |  Glitch R"
+    PEAKCOL 23509967
+    VOLPAN 0.43 0.65 -1 -1 1
+    MUTESOLO 0 0 0
+    AUTOMODE 0
+    ISBUS 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 2
+      LENGTH 2
+      LOOP 0
+      NAME "Solo 2"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 8
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 12
+      LENGTH 4
+      LOOP 0
+      NAME "Glitch 0 - 100 - 0"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 16
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 20
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 24
+      LENGTH 4
+      LOOP 0
+      NAME "All clean"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 28
+      LENGTH 4
+      LOOP 0
+      NAME "Save + recall"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 60
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 90 43 54
+        E 505 80 43 00
+        E 935 90 4f 54
+        E 295 80 4f 00
+        E 185 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "03  VST3  |  Output L"
+    PEAKCOL 30844743
+    VOLPAN 0.43 -0.36 -1 -1 1
+    MUTESOLO 0 0 0
+    AUTOMODE 0
+    ISBUS 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 4
+      LENGTH 2
+      LOOP 0
+      NAME "Solo 3"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 8
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 12
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 16
+      LENGTH 4
+      LOOP 0
+      NAME "Output dip 36 dB"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 20
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 24
+      LENGTH 4
+      LOOP 0
+      NAME "All clean"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 28
+      LENGTH 4
+      LOOP 0
+      NAME "Save + recall"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 90 24 60
+        E 1370 80 24 00
+        E 550 90 24 54
+        E 1370 80 24 00
+        E 550 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "04  AU  |  Output R"
+    PEAKCOL 25542273
+    VOLPAN 0.43 0.36 -1 -1 1
+    MUTESOLO 0 0 0
+    AUTOMODE 0
+    ISBUS 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 6
+      LENGTH 2
+      LOOP 0
+      NAME "Solo 4"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 8
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 12
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 16
+      LENGTH 4
+      LOOP 0
+      NAME "Steady"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 20
+      LENGTH 4
+      LOOP 0
+      NAME "Output dip 36 dB"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 24
+      LENGTH 4
+      LOOP 0
+      NAME "All clean"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+    <ITEM
+      POSITION 28
+      LENGTH 4
+      LOOP 0
+      NAME "Save + recall"
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 480 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 60
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 645 90 30 54
+        E 315 80 30 00
+        E 645 90 3c 54
+        E 315 80 3c 00
+        E 165 b0 7b 00
+      >
+    >
+  >
+>

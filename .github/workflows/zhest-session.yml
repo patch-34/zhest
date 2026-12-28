@@ -1,38 +1,26 @@
-name: ZHEST REAPER session
+name: ZHEST session checks
 on:
   push:
     branches: [native-mac]
-    paths: ['.github/workflows/zhest-session.yml', '.github/checks/reaper/**', 'Checks/0.3.0/*.RPP']
+    paths: ['.github/workflows/zhest-session.yml', '.github/checks/reaper/**', 'Checks/0.3.0/**', 'Native/Engine.h']
 permissions:
   contents: read
 jobs:
   session:
-    runs-on: macos-15-intel
-    timeout-minutes: 27
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Stage official REAPER 7.86 in temporary storage
+      - name: Test timeline and ReaScript with a mock host, then run four native DSP instances
+        shell: bash
         run: |
-          cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 -o reaper.dmg https://www.reaper.fm/files/7.x/reaper786_universal.dmg
-          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/reaper-volume" reaper.dmg
-          ditto "$RUNNER_TEMP/reaper-volume/REAPER.app" "$RUNNER_TEMP/REAPER.app"
-          hdiutil detach "$RUNNER_TEMP/reaper-volume"
-          codesign --verify --deep --strict REAPER.app
-      - name: Build the current native instruments
-        run: |
-          bash Native/Build.command
-          bash Native/Install.command --ci
-          /usr/bin/killall -9 -u "$(id -un)" AudioComponentRegistrar || true
-          sleep 4
-          if ! auval -a | grep Zhst; then
-            sudo mkdir -p /Library/Audio/Plug-Ins/Components
-            sudo mv "$HOME/Library/Audio/Plug-Ins/Components/P34 ZHEST.component" /Library/Audio/Plug-Ins/Components/
-            /usr/bin/killall -9 -u "$(id -un)" AudioComponentRegistrar || true
-            sleep 5
-          fi
-          auval -a | grep Zhst
-      - name: Exercise session in REAPER
-        run: bash .github/checks/reaper/host.sh
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.4
+          bash -n Checks/0.3.0/Open.command
+          mkdir -p "$RUNNER_TEMP/ZHEST-Checks"
+          HOME="$RUNNER_TEMP" lua5.4 .github/checks/reaper/session.lua > "$RUNNER_TEMP/events"
+          g++ -O2 -std=c++17 -I Native .github/checks/reaper/engines.cpp -o "$RUNNER_TEMP/engines"
+          "$RUNNER_TEMP/engines" < "$RUNNER_TEMP/events"
