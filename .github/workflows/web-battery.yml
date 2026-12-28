@@ -11,12 +11,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Rebuild and check the offline updater
+        run: |
+          node Web/tools/build.cjs
+          git diff --exit-code -- Web/ZHEST_Web_Update.zip
+          python3 Web/tests/package.py
       - name: Exercise the audio engine and both browser adapters
         run: |
           node --check Web/zhest/engine.js
           node --check Web/zhest/app.js
           node Web/tests/check.cjs
+      - name: Check the linked JSFX release
+        run: curl -fsSIL --retry 2 -o /dev/null 'https://github.com/patch-34/zhest/releases/download/v1.2.5/ZHEST_1.2.5.zip'

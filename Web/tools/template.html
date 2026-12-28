@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ЖЕСТЬ · Обновление браузерной версии</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131c1c;color:#f4e9cf;font:16px/1.55 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:22px}
+main{width:min(100%,560px)}header,footer{display:flex;justify-content:space-between;align-items:center;gap:18px;color:#bcc4ac;font:14px monospace}
+strong{font:bold 24px system-ui;color:#f4e9cf;letter-spacing:-1px}
+h1{font-size:clamp(30px,6vw,43px);letter-spacing:-1.5px;line-height:1.12;margin:38px 0 15px}
+p{color:#d3d8c9}b{color:#f4e9cf}footer{margin-top:32px}i{width:92px;height:17px;background:repeating-linear-gradient(90deg,#cfde74 0 7px,transparent 7px 9px)}
+label{display:block;position:relative;padding:34px 12px;border:2px dashed #889975;background:#21302c;border-radius:13px;text-align:center;margin:26px 0 16px}
+label:focus-within,label:hover,.over{border-color:#d8ec81;background:#293e35}input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+a,span{display:inline-block;text-decoration:none;color:#1f281f;background:#d7e77b;padding:12px 20px;border-radius:8px;font-weight:700;overflow-wrap:anywhere;max-width:100%}
+small{display:block;margin-top:12px;color:#bacabf}a[hidden]{display:none}output{display:block;margin-bottom:15px;white-space:pre-line;overflow-wrap:anywhere}
+</style>
+<main><header><strong>patch34</strong><i></i></header>
+<h1>ЖЕСТЬ · Батарейка</h1>
+<p>Три минуты игры на одном заряде. В паузах батарейка отдыхает.</p>
+<label id="drop"><span>Выбрать ZIP всей полки</span><small>или перетащи архив сайта сюда</small><input type="file" id="pick" accept=".zip,application/zip" aria-label="Выбрать архив сайта"></label>
+<output id="status" aria-live="polite">Исходный архив останется без изменений. Обработка проходит на этом компьютере.</output>
+<a id="download" hidden>Скачать обновлённый архив</a>
+<footer>Unnecessary Instruments · Web <b>1.2.5</b></footer>
+</main>
+<script>
+/* INSERT */
+const pick=document.querySelector('#pick'),drop=document.querySelector('#drop'),statusBox=document.querySelector('#status'),download=document.querySelector('#download');
+let busy=false,url;
+async function apply(file){
+ if(!file||busy)return;
+ busy=pick.disabled=true;
+ if(url)URL.revokeObjectURL(url);
+ download.hidden=true;statusBox.textContent='Проверяю архив…';
+ try{
+  ensure(file.size<512*1024*1024,'Выбери ZIP сайта размером до 512 МБ.');
+  const result=await updateZip(new Uint8Array(await file.arrayBuffer()),engine,app);
+  if(!result){statusBox.textContent='Готово. В этой сборке «Жесть» уже обновлена.';return}
+  url=URL.createObjectURL(result.zip);download.href=url;
+  download.download=file.name.replace(/\.zip$/i,'')+'_ZHEST_1.2.5.zip';
+  statusBox.textContent='Загрузи в Cloudflare новый архив целиком.\n'+download.download+'\n\nОбновлены файлы\n'+result.paths.join('\n');
+  download.hidden=false
+ }catch(e){statusBox.textContent='Архив не изменён. '+e.message}
+ finally{busy=pick.disabled=false;pick.value=''}
+}
+pick.onchange=()=>apply(pick.files[0]);
+window.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+window.ondragleave=()=>drop.classList.remove('over');
+window.ondrop=e=>{e.preventDefault();drop.classList.remove('over');apply(e.dataTransfer.files[0])};
+</script></html>

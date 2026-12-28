@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const engine = fs.readFileSync('Web/zhest/engine.js','utf8');
 const app = fs.readFileSync('Web/zhest/app.js','utf8');
-const Tin = vm.runInNewContext(engine+'\nTinEngine');
+const Tin = new Function(engine+'\nreturn TinEngine')();
 const patch = [0,1,1,2,145,.44,160,0,54,1,0,5,-8,0,4,0,0];
 function exercise(rate){
  const messages=[];
