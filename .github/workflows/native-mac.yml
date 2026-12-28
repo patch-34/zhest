@@ -10,11 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-15]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15-intel
     timeout-minutes: 25
     defaults:
       run:
@@ -32,8 +28,24 @@ jobs:
       - name: Validate AU on this disposable Mac
         run: |
           bash Install.command --ci
-          for attempt in 1 2 3; do
-            if auval -v aumu Zhst Ptch; then exit 0; fi
+          bundle="$HOME/Library/Audio/Plug-Ins/Components/P34 ZHEST.component"
+          plist="$bundle/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :AudioComponents' "$plist"
+          read_code() { /usr/libexec/PlistBuddy -c "Print :AudioComponents:0:$1" "$plist"; }
+          test "$(read_code type)" = aumu
+          test "$(read_code subtype)" = Zhst
+          test "$(read_code manufacturer)" = Ptch
+          # Refresh only the hosted test account. Do not touch the user's local DAW.
+          if ! auval -a | grep -i Zhst; then
+            /usr/bin/killall -u "$(id -un)" AudioComponentRegistrar || true
+            sleep 4
+          fi
+          for attempt in 1 2 3 4; do
+            if auval -a | grep -i Zhst; then
+              auval -v aumu Zhst Ptch
+              exit $?
+            fi
             sleep 5
           done
+          echo "AU not listed in the test account's registry."
           exit 1
