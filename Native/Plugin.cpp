@@ -110,7 +110,7 @@ public:
 
         const int n=audio.getNumSamples();
         int cursor=0;
-        auto** outputs=audio.getArrayOfWritePointers();
+        auto outputs=audio.getArrayOfWritePointers();
         auto renderTo=[&](int end) {
             while (cursor<end) {
                 const auto sample=float(engine.sample());
