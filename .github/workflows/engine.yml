@@ -2,18 +2,32 @@ name: ZHEST engine checks
 on:
   push:
     branches: [native-mac]
-    paths: ['Native/Engine.h', 'Native/Tests.cpp', '.github/workflows/engine.yml']
+    paths: ['Native/**', '.github/workflows/engine.yml']
 permissions:
   contents: read
 jobs:
   engine:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Run portable C++17 audio checks
         run: |
           g++ -std=c++17 -O2 -Wall -Wextra -Werror Native/Tests.cpp -o "$RUNNER_TEMP/engine"
           "$RUNNER_TEMP/engine"
+      - name: Verify script syntax
+        run: |
+          bash -n Native/Build.command
+          bash -n Native/Install.command
+      - name: Build shared processor and VST3 independently of the Mac queue
+        env:
+          CC: clang
+          CXX: clang++
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev
+          cmake -S Native -B Native/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0"
+          cmake --build Native/build --target Zhest_VST3
