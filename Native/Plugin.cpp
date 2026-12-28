@@ -1,4 +1,4 @@
-// ZHEST Native, macOS prototype 0.2.0
+// ZHEST Native, macOS prototype 0.3.0
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "Engine.h"
 #include "BinaryData.h"
@@ -53,6 +53,7 @@ APVTS::ParameterLayout makeLayout() {
         j::StringArray{"Board","Radio","Tape"},0));
     return layout;
 }
+// Cosmetic LED blink only. Charge is entirely sample-driven.
 double nowSeconds() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
@@ -60,7 +61,7 @@ double nowSeconds() {
 class Processor final : public j::AudioProcessor {
     zhest::Engine engine;
     std::array<std::atomic<float>*,zhest::count> raw{};
-    std::atomic<double> published{180}, expiry{0}, pending{-1};
+    std::atomic<double> published{zhest::capacity}, pending{-1};
     std::atomic<bool> resetRequested{false};
 public:
     APVTS params{*this,nullptr,"ZHEST",makeLayout()};
@@ -89,24 +90,21 @@ public:
         const double saved=pending.load();
         if (saved>=0) return saved;
         if (charge.load()) return zhest::capacity;
-        const double end=expiry.load();
-        return end>0 ? std::clamp(end-nowSeconds(),0.,published.load()) : published.load();
+        return published.load();
     }
     void prepareToPlay(double sr,int) override {
-        const double left=secondsLeft(), now=nowSeconds();
-        engine.prepare(sr,left,now);
-        published.store(left); expiry.store(now+left);
+        const double left=secondsLeft();
+        engine.prepare(sr,left);
+        published.store(left);
     }
     void releaseResources() override { resetRequested.store(true); }
     void reset() override { resetRequested.store(true); }
     void processBlock(j::AudioBuffer<float>& audio,j::MidiBuffer& midi) override {
         j::ScopedNoDenormals noDenormals;
-        const double now=nowSeconds();
         if (resetRequested.exchange(false)) engine.resetVoices();
         const double saved=pending.exchange(-1);
-        if (saved>=0) engine.restore(saved,now);
-        if (!isNonRealtime()) engine.sync(now);
-        if (charge.exchange(false)) engine.recharge(now);
+        if (saved>=0) engine.restore(saved);
+        if (charge.exchange(false)) engine.recharge();
         zhest::Params values{};
         for (int i=0;i<zhest::count;++i) values[i]=raw[i]->load();
         engine.set(values,pad.load());
@@ -130,7 +128,6 @@ public:
         midi.clear();
         sagVisible.store(engine.glitchActive());
         published.store(engine.seconds());
-        expiry.store(now+engine.seconds()+n/getSampleRate());
     }
     void getStateInformation(j::MemoryBlock& block) override {
         auto state=params.copyState();
@@ -140,7 +137,7 @@ public:
     void setStateInformation(const void* data,int bytes) override {
         auto xml=getXmlFromBinary(data,bytes);
         if (!xml || !xml->hasTagName("ZHEST")) return;
-        double left=xml->getDoubleAttribute("chargeSeconds",180);
+        double left=xml->getDoubleAttribute("chargeSeconds",zhest::capacity);
         if (!std::isfinite(left)) return;
         params.replaceState(j::ValueTree::fromXml(*xml));
         test.store(false); pad.store(false); charge.store(false);

@@ -29,7 +29,7 @@ int main() {
         else { assert(code=='E'); Event e{}; std::cin>>e.sample>>e.status>>e.a>>e.b; tracks[index].midi.push_back(e); }
     }
     assert(index==3);
-    for(auto& tr:tracks) { assert(tr.points.size()==6 && tr.midi.size()>20); tr.engine.prepare(48000,180,0); }
+    for(auto& tr:tracks) { assert(tr.points.size()==6 && tr.midi.size()>20); tr.engine.prepare(48000,180); }
     double peak=0;
     for(int sample=0; sample<32*48000; ++sample) {
         double mix=0;
@@ -55,20 +55,35 @@ int main() {
         peak=std::max(peak,std::abs(mix));
     }
     assert(peak<1);
+    double left[4]{};
     for(int i=0;i<4;++i) {
         auto& t=tracks[i];
-        assert(t.peak[i]>.01 && t.engine.seconds()==148);
+        // Derive the union of note spans plus the 160 ms release from the MIDI.
+        int end=0, active=0, start=0, notes=0;
+        for(auto event:t.midi) {
+            if(event.status==0x90) start=event.sample;
+            if(event.status==0x80) {
+                int tail=std::min(32*48000,event.sample+7680);
+                active+=tail-std::max(start,end);
+                end=tail;
+                ++notes;
+            }
+        }
+        left[i]=t.engine.seconds();
+        std::cout<<"Track "<<i+1<<" remaining "<<left[i]<<" s\n";
+        assert(t.peak[i]>.01 && notes>0 && left[i]>153);
+        assert(std::abs((180-left[i])*48000-active)<=notes+1);
         for(int bar=4;bar<16;++bar) assert(t.peak[bar]>.001);
         if(i>=2) assert(std::abs(t.value(10+i*4)*48-4)<.001);
     }
-    tracks[3].engine.recharge(32);
+    tracks[3].engine.recharge();
     for(int i=0;i<4;++i) {
         auto& e=tracks[i].engine;
         double saved=e.seconds();
-        assert(saved==(i==3?180:148));
-        e.restore(saved,512);
-        e.sync(513);
-        assert(std::abs(e.seconds()-(saved-1))<.001);
+        assert(saved==(i==3?180:left[i]));
+        e.restore(saved);
+        for(int n=0;n<48000;++n) e.sample();
+        assert(e.seconds()==saved);
     }
     std::cout<<"PASS: 32s MIDI, 4 engines, automation, independent recharge and timer restoration. Peak before panning "<<peak<<"\n";
 }

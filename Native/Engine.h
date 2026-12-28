@@ -1,5 +1,5 @@
 #pragma once
-// ZHEST 0.1.0. Native port of ZHEST/ZHEST.jsfx 1.2.4.
+// ZHEST 0.3.0. Native port of ZHEST/ZHEST.jsfx 1.2.4.
 // Audio-thread state. No JUCE dependency, allocation or wall clock calls.
 #include <algorithm>
 #include <array>
@@ -30,7 +30,7 @@ class Engine {
     double sr=48000, spill=0, dc=0, prev=0, held=0, holdPhase=0, outGain=0;
     double wheel=0, sag=0, lfo=0, flutter=0, detune=0, power=1, fromPitch=0, fromPower=1;
     double blocker=0, smooth=0, fade=0, sagUp=0, sagDown=0, width=0, gain=0, steps=0;
-    double aInc=0, dInc=0, arpInc=0, deadline=0;
+    double aInc=0, dInc=0, arpInc=0;
     int64_t ticks=0;
     int testLeft=0, recovering=0, recoverTime=1, rising=0, riseTime=1;
     bool button=false;
@@ -114,35 +114,28 @@ class Engine {
         return v.last;
     }
 public:
-    Engine() { prepare(48000,capacity,0); }
+    Engine() { prepare(48000,capacity); }
     bool glitchActive() const { return sag>.16; }
     double seconds() const { return ticks/sr; }
     void resetVoices() { kill(); }
-    void prepare(double sampleRate,double secondsLeft,double now) {
+    void prepare(double sampleRate,double secondsLeft) {
         sr=sampleRate;
         blocker=std::exp(-2*pi*17/sr); smooth=1-std::exp(-1/(.004*sr));
         fade=std::exp(-1/(.001*sr));
         sagUp=1-std::exp(-1/(.34*sr)); sagDown=1-std::exp(-1/(.065*sr));
         recoverTime=std::max(1,int(.065*sr)); riseTime=std::max(1,int(.012*sr));
-        restore(secondsLeft,now);
+        restore(secondsLeft);
         set(p,false);
     }
-    void restore(double s,double now) {
+    void restore(double s) {
         kill(); lfo=flutter=0;
-        ticks=std::llround(std::clamp(s,0.,capacity)*sr); deadline=now+seconds();
+        ticks=std::llround(std::clamp(s,0.,capacity)*sr);
     }
-    void sync(double now) {
-        // Sample time drives rendering. Catch up only after a real host pause.
-        if (ticks>0 && deadline-now<seconds()-.15) {
-            ticks=std::max<int64_t>(0,std::llround((deadline-now)*sr));
-            if (ticks==0) kill();
-        }
-    }
-    void recharge(double now) {
+    void recharge() {
         if (ticks==0) kill();
         fromPitch=detune; recovering=recoverTime;
         fromPower=power; rising=riseTime;
-        ticks=std::llround(capacity*sr); deadline=now+capacity;
+        ticks=std::llround(capacity*sr);
     }
     void audition() {
         if (ticks>0) { noteOn(preview,.79); testLeft=int(.8*sr); }
@@ -199,7 +192,13 @@ public:
         } else detune=0;
         double ratio=std::exp2((off+detune)/12), mix=spill;
         spill*=fade;
-        for (auto& v: voices) if (v.stage) mix+=renderVoice(v,ratio);
+        // Spend one tick per sounding frame across all voices, including release.
+        // A held key at zero sustain and the DC blocker's residual are idle.
+        bool sounding=false;
+        for (auto& v: voices) if (v.stage) {
+            mix+=renderVoice(v,ratio);
+            sounding |= v.level>0;
+        }
         holdPhase+=std::min(1.,48000*std::exp2(-4.6*sag)/sr);
         if (holdPhase>=1) { holdPhase-=1; held=mix; }
         mix+=(held-mix)*sag;
@@ -208,7 +207,7 @@ public:
         dc=raw-prev+blocker*dc; prev=raw;
         double peak=std::abs(dc);
         double y=peak<.78 ? dc : std::copysign(.78+.20*(1-1/(1+5*(peak-.78))),dc);
-        --ticks;
+        if (sounding) --ticks;
         power=std::min(1.,ticks/(.012*sr));
         if (rising>0) { --rising; power*=1-(1-fromPower)*rising/riseTime; }
         y*=power;
