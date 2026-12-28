@@ -28,4 +28,17 @@ jobs:
                       print('ZWEB',tag,(d.get('src') or d.get('href') or '')[:110].split('?')[0])
           Player().feed(s)
           print('ZWEB has battery:', 'battery' in s.lower(), 'zhest' in s.lower())
+          import re
+          for ln in s.splitlines():
+              if any(x in ln.lower() for x in ['location.', 'iframe','refresh','zhest/','<title>']):
+                  print('ZWEB',ln.strip()[:190])
+          PY
+          curl -fsSL --max-time 35 --retry 2 -o "$RUNNER_TEMP/zhest.html" https://unnecessary-instruments.patch34.workers.dev/zhest/
+          python3 - "$RUNNER_TEMP/zhest.html" <<'PY'
+          import sys, pathlib, hashlib, re
+          s=pathlib.Path(sys.argv[1]).read_text()
+          print('ZWEB CF', len(s),hashlib.sha256(s.encode()).hexdigest())
+          for ln in s.splitlines():
+              if re.search(r'(script |<link |<title>|battery|charge|\.js\b)',ln,re.I):
+                  print('PUBLIC',ln.strip()[:210])
           PY
