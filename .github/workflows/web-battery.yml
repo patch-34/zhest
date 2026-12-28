@@ -1,0 +1,31 @@
+name: Check ZHEST web battery
+on:
+  push:
+    branches: [web-battery]
+    paths: ['.github/workflows/web-battery.yml', 'Web/**']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Identify the public player and its audio scripts
+        run: |
+          curl -fsSL --max-time 35 --retry 2 -o "$RUNNER_TEMP/player.html" https://zhest.patch-34.chatgpt.site/
+          python3 - "$RUNNER_TEMP/player.html" <<'PY'
+          from html.parser import HTMLParser
+          import sys, pathlib, hashlib
+          s=pathlib.Path(sys.argv[1]).read_text()
+          print('ZWEB', len(s), hashlib.sha256(s.encode()).hexdigest())
+          class Player(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  if tag in ['title','script','link','img','audio','source']:
+                      d=dict(attrs)
+                      print('ZWEB',tag,(d.get('src') or d.get('href') or '')[:110].split('?')[0])
+          Player().feed(s)
+          print('ZWEB has battery:', 'battery' in s.lower(), 'zhest' in s.lower())
+          PY
