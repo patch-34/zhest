@@ -35,17 +35,28 @@ jobs:
           test "$(read_code type)" = aumu
           test "$(read_code subtype)" = Zhst
           test "$(read_code manufacturer)" = Ptch
-          # Refresh only the hosted test account. Do not touch the user's local DAW.
-          if ! auval -a | grep -i Zhst; then
-            /usr/bin/killall -u "$(id -un)" AudioComponentRegistrar || true
-            sleep 4
-          fi
-          for attempt in 1 2 3 4; do
-            if auval -a | grep -i Zhst; then
-              auval -v aumu Zhst Ptch
-              exit $?
-            fi
+          clang++ -std=c++17 ../.github/checks/render-au.cpp -o "$RUNNER_TEMP/render-au" -framework AudioToolbox -framework CoreFoundation -framework AudioUnit
+          "$RUNNER_TEMP/render-au" "$bundle"
+      - name: Check system discovery and run Apple's validator
+        run: |
+          components="$HOME/Library/Audio/Plug-Ins/Components"
+          bundle="$components/P34 ZHEST.component"
+          registered() {
+            auval -a > "$RUNNER_TEMP/components.txt"
+            grep -i Zhst "$RUNNER_TEMP/components.txt"
+          }
+          # Only the throwaway GitHub-hosted account, never the local installer.
+          if ! registered; then
+            touch "$bundle" "$components"
+            /usr/bin/killall -9 -u "$(id -un)" AudioComponentRegistrar || true
             sleep 5
-          done
-          echo "AU not listed in the test account's registry."
-          exit 1
+          fi
+          if ! registered; then
+            head -10 "$RUNNER_TEMP/components.txt"
+            echo "Trying the machine-wide location on the disposable CI runner."
+            sudo mkdir -p /Library/Audio/Plug-Ins/Components
+            sudo mv "$bundle" "/Library/Audio/Plug-Ins/Components/"
+            /usr/bin/killall -9 -u "$(id -un)" AudioComponentRegistrar || true
+            sleep 5
+          fi
+          auval -v aumu Zhst Ptch
