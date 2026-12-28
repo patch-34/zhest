@@ -65,7 +65,23 @@ static void battery(int sr) {
     check(s.left()==saved,"gap after release");
     ysfx_state_u state{ysfx_save_state(s.fx.get())};
     Synth other(sr);
-    check(state && ysfx_load_state(other.fx.get(),state.get()),"state");
+    check(state && state->data_size==4,"one-float format");
+    // Same four bytes as Low_Battery.RPP, and a legacy project without JS_SER.
+    ysfx_state_t old{};
+    uint8_t data[]={0x9a,0x99,0x81,0x41};
+    old.data=data;
+    check(ysfx_load_state(other.fx.get(),&old),"empty state");
+    other.run(64);
+    check(other.left()==180,"empty state keeps full charge");
+    old.data_size=4;
+    check(ysfx_load_state(other.fx.get(),&old),"demo state");
+    other.run(64);
+    check(std::abs(other.left()-16.2)<2./sr,"9 percent demo");
+    for(auto& byte:data) byte=0;
+    check(ysfx_load_state(other.fx.get(),&old),"dead state");
+    other.run(64);
+    check(other.left()==0,"empty cell recalled");
+    check(ysfx_load_state(other.fx.get(),state.get()),"state");
     other.run(512);
     check(std::abs(other.left()-saved)<2./sr,"charge round trip");
     other.var("boot_request")+=1;

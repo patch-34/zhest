@@ -140,13 +140,14 @@ function tune() (
   steps=2^slider15-1;
 );
 @serialize
-// Older projects have no extra data.
+// Keep the single float used by earlier projects. On read, check how many
+// values were actually loaded. An empty state is different from a dead cell.
+charge_slot=71000; // above the MIDI buffer (5000 + 65536)
 file_avail(0)<0 ? (
   saved_secs=remaining;
   file_var(0,saved_secs);
-) : file_avail(0)>0 ? (
-  file_var(0,saved_secs);
-  remaining=max(0,min(180,saved_secs));
+) : file_mem(0,charge_slot,1)==1 ? (
+  remaining=max(0,min(180,charge_slot[0]));
   cell_ready=1; exhausted=remaining<=0; prev_rate=0;
   killvoices(); recover_left=cutoff_steps=detuning=0; power_gain=1;
 );
