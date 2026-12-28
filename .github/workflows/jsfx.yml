@@ -16,8 +16,10 @@ jobs:
       - name: Verify packaged JSFX, images, guides and demos
         run: |
           sha256sum --check SHA256SUMS
-          zip=downloads/ZHEST_1.2.5.zip
-          sha256sum "$zip"
+          archives=(downloads/ZHEST_*.zip)
+          test "${#archives[@]}" -eq 1
+          zip="${archives[0]}"
+          grep -Fq "  $zip" SHA256SUMS
           unzip -t "$zip"
           for source in ZHEST/* Guides/Guide_*.txt; do
             unzip -p "$zip" "$source" | cmp "$source" -
