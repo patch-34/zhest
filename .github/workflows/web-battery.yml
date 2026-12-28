@@ -10,35 +10,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Identify the public player and its audio scripts
+      - name: Inspect the deployed synth logic and battery help
         run: |
-          curl -fsSL --max-time 35 --retry 2 -o "$RUNNER_TEMP/player.html" https://zhest.patch-34.chatgpt.site/
-          python3 - "$RUNNER_TEMP/player.html" <<'PY'
-          from html.parser import HTMLParser
-          import sys, pathlib, hashlib
-          s=pathlib.Path(sys.argv[1]).read_text()
-          print('ZWEB', len(s), hashlib.sha256(s.encode()).hexdigest())
-          class Player(HTMLParser):
-              def handle_starttag(self,tag,attrs):
-                  if tag in ['title','script','link','img','audio','source']:
-                      d=dict(attrs)
-                      print('ZWEB',tag,(d.get('src') or d.get('href') or '')[:110].split('?')[0])
-          Player().feed(s)
-          print('ZWEB has battery:', 'battery' in s.lower(), 'zhest' in s.lower())
-          import re
-          for ln in s.splitlines():
-              if any(x in ln.lower() for x in ['location.', 'iframe','refresh','zhest/','<title>']):
-                  print('ZWEB',ln.strip()[:190])
+          cd "$RUNNER_TEMP"
+          for path in engine.js app.js index.html; do
+            url="https://unnecessary-instruments.patch34.workers.dev/zhest/$path"
+            if [[ "$path" == index.html ]]; then url="https://unnecessary-instruments.patch34.workers.dev/zhest/"; fi
+            if [[ "$path" == app.js ]]; then url="$url?v=8f32e806a9cd018a"; fi
+            curl -fsSL --max-time 35 --retry 2 -o "$path" "$url"
+            sha256sum "$path"
+            python3 - "$path" <<'PY'
+          import sys, pathlib, json, re
+          file=sys.argv[1]
+          s=pathlib.Path(file).read_text()
+          print('ZWEB',file,len(s))
+          for n,l in enumerate(s.splitlines()):
+              if file=='index.html' and not re.search('три минут|three min|battery|заряд|тишин|silence|1.2.4|садится|power|батаре|coffee|паузы|engine.js|app.js|\b180\b|[.]zip',l,re.I): continue
+              if len(l)<12000: print('PLAYER',file,n,json.dumps(l,ensure_ascii=False))
           PY
-          curl -fsSL --max-time 35 --retry 2 -o "$RUNNER_TEMP/zhest.html" https://unnecessary-instruments.patch34.workers.dev/zhest/
-          python3 - "$RUNNER_TEMP/zhest.html" <<'PY'
-          import sys, pathlib, hashlib, re
-          s=pathlib.Path(sys.argv[1]).read_text()
-          print('ZWEB CF', len(s),hashlib.sha256(s.encode()).hexdigest())
-          for ln in s.splitlines():
-              if re.search(r'(script |<link |<title>|battery|charge|\.js\b)',ln,re.I):
-                  print('PUBLIC',ln.strip()[:210])
-          PY
+          done
