@@ -3,6 +3,7 @@ on:
   push:
     branches: [web-battery]
     paths: ['.github/workflows/web-battery.yml', 'Web/**']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,23 +11,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Inspect the deployed synth logic and battery help
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exercise the audio engine and both browser adapters
         run: |
-          cd "$RUNNER_TEMP"
-          for path in index.html shelf backup; do
-            url="https://unnecessary-instruments.patch34.workers.dev/zhest/$path"
-            if [[ "$path" == index.html ]]; then url="https://unnecessary-instruments.patch34.workers.dev/zhest/"; fi
-            if [[ "$path" == shelf ]]; then url="https://unnecessary-instruments.patch34.workers.dev/"; fi
-            if [[ "$path" == backup ]]; then url="https://zhest.patch-34.chatgpt.site/local.html"; fi
-            curl -fsSL --max-time 35 --retry 2 -o "$path" "$url"
-            sha256sum "$path"
-            python3 - "$path" <<'PY'
-          import sys, pathlib, json, re
-          file=sys.argv[1]
-          s=pathlib.Path(file).read_text()
-          print('ZWEB',file,len(s))
-          for n,l in enumerate(s.splitlines()):
-              if file!='index.html' and not re.search('zhest|жив|three min|drains|тишин|батаре|<script|1.2.4',l,re.I): continue
-              if len(l)<12000: print('PLAYER',file,n,json.dumps(l if file=='index.html' else l[:390],ensure_ascii=False))
-          PY
-          done
+          node --check Web/zhest/engine.js
+          node --check Web/zhest/app.js
+          node Web/tests/check.cjs

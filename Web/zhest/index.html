@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЖЕСТЬ — 8-битный синтезатор для REAPER · Patch34</title>
+<!-- Patch34 mirror start --><script>/* The instrument page runs both directly and in its own full-window mirror. */
+(() => {
+  if (window === parent || !new URLSearchParams(location.search).has('p34mirror')) return;
+  const app = 'zhest';
+  const tag = 'patch34:shelf:1';
+  // Only public URI state goes to the wrapper. No recording, keys or user content.
+  const fragment = () => /^#[a-zA-Z0-9_-]{1,100}$/.test(location.hash) ? location.hash : '';
+  const send = (type) => parent.postMessage({tag,app,type,lang:document.documentElement.lang,hash:fragment()}, '*');
+  send('loading');
+  function init() {
+    for (const a of document.links) {
+      const href = a.getAttribute('href') || '';
+      if (!a.target && !a.hasAttribute('download') && !href.startsWith('#')) a.target='_top';
+    }
+    const sync=()=>send('state');
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    addEventListener('hashchange',sync);
+    addEventListener('message', e => {
+      const m=e.data;
+      if(e.source!==parent || m?.tag!==tag || m.app!==app || m.type!=='fragment') return;
+      if(typeof m.hash!=='string' || !/^(#[a-zA-Z0-9_-]{1,100})?$/.test(m.hash) || m.hash===fragment())return;
+      if(m.hash && !document.getElementById(m.hash.slice(1)))return;
+      location.replace(m.hash || '#');
+    });
+    sync();
+  }
+  document.addEventListener('DOMContentLoaded',init,{once:true});
+})();
+</script><!-- Patch34 mirror end -->
+<meta name="description" content="Синтезатор в консервной банке. Три минуты игры на одном заряде. В паузах батарейка отдыхает. Играй в браузере или скачай JSFX для REAPER.">
+<meta name="theme-color" content="#0b1419">
+<meta property="og:title" content="ЖЕСТЬ / ZHEST · Patch34">
+<meta property="og:description" content="8-bit tin can synth for REAPER. Batteries included. Briefly.">
+<meta property="og:image" content="https://unnecessary-instruments.patch34.workers.dev/zhest/board.7ab5d8652178542e.webp">
+<link rel="icon" href="mark.759952675108e5ce.svg">
+<link rel="preload" href="board.7ab5d8652178542e.webp" as="image" fetchpriority="high">
+<link rel="preload" href="bench.84431a901fb31fda.webp" as="image" fetchpriority="high">
+<link rel="preload" href="style.css?v=2c226d515071696c" as="style">
+<link rel="preload" href="app.js?v=play125" as="script">
+<style>html{background:#0b1216}html.preparing body{visibility:hidden}html.preparing{scroll-behavior:auto}</style>
+<script>// One language preference for every page on this site.
+window.patch34Language = (() => {
+  const key = 'patch34.language';
+  const valid = value => value === 'ru' || value === 'en';
+  const requested = new URLSearchParams(location.search).get('lang');
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  const browser = /^ru(?:-|$)/i.test(navigator.language || '') ? 'ru' : 'en';
+  const initial = valid(requested) ? requested : valid(saved) ? saved : browser;
+  document.documentElement.lang = initial;
+  function choose(value) {
+    if (!valid(value)) return;
+    document.documentElement.lang = value;
+    try { localStorage.setItem(key, value); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set('lang', value);
+    try { history.replaceState(null, '', url); } catch {}
+  }
+  return {choose};
+})();
+</script>
+<script>(() => {
+  const root=document.documentElement;
+  root.classList.add('preparing');
+  document.addEventListener('DOMContentLoaded', () => {
+    const reveal=()=>root.classList.remove('preparing');
+    if(!document.fonts)return reveal();
+    document.body.getBoundingClientRect();
+    const timer=setTimeout(reveal,420);
+    document.fonts.ready.then(()=>{clearTimeout(timer);reveal()},reveal);
+  },{once:true});
+})();</script>
+<link rel="preload" href="Patch34Sans_400Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Patch34Sans_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Mono-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Oswald_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Caveat_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2c226d515071696c">
+<script defer src="engine.js?v=play125"></script><script defer src="scores.js"></script><script defer src="app.js?v=play125"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="patch34" viewBox="0 0 4017 724"><path d="M229 710H77V12H407Q472 12 519.5 40.0Q567 68 593.0 118.5Q619 169 619 235Q619 301 593.0 351.0Q567 401 519.5 429.5Q472 458 407 458H229ZM229 144V326H389Q412 326 428.0 318.0Q444 310 453.0 294.5Q462 279 462 257V213Q462 190 453.0 175.0Q444 160 428.0 152.0Q412 144 389 144ZM1181 710H1023L973 544H740L690 710H536L766 12H954ZM936 415 893 270 858 150H853L819 270L776 415ZM1652 147H1463V710H1311V147H1122V12H1652ZM1967 722Q1873 722 1803.5 682.0Q1734 642 1696.0 563.0Q1658 484 1658 366Q1658 248 1696.0 166.5Q1734 85 1803.5 42.5Q1873 0 1967 0Q2063 0 2126.5 40.0Q2190 80 2228 164L2097 232Q2084 188 2053.5 161.5Q2023 135 1967 135Q1900 135 1859.5 178.5Q1819 222 1819 305V417Q1819 499 1859.5 543.0Q1900 587 1967 587Q2023 587 2056.5 556.5Q2090 526 2106 483L2230 555Q2191 634 2127.0 678.0Q2063 722 1967 722ZM2701 710V424H2435V710H2283V12H2435V290H2701V12H2853V710ZM3074 288H3139Q3195 288 3220.5 266.5Q3246 245 3246 213V206Q3246 168 3221.0 145.0Q3196 122 3152 122Q3110 122 3073.0 143.5Q3036 165 3010 205L2916 117Q2943 82 2976.0 56.0Q3009 30 3053.0 15.0Q3097 0 3157 0Q3232 0 3287.5 23.0Q3343 46 3373.5 87.5Q3404 129 3404 185Q3404 252 3364.5 292.0Q3325 332 3271 342V348Q3313 355 3345.5 376.5Q3378 398 3397.0 433.0Q3416 468 3416 516Q3416 578 3382.5 624.5Q3349 671 3289.5 696.5Q3230 722 3151 722Q3080 722 3031.0 703.5Q2982 685 2949.0 654.0Q2916 623 2893 588L3004 502Q3027 545 3061.0 572.5Q3095 600 3151 600Q3202 600 3230.5 574.0Q3259 548 3259 505V499Q3259 456 3226.5 434.5Q3194 413 3137 413H3074ZM3904 710H3761V576H3454V448L3726 12H3904V460H3992V576H3904ZM3751 167 3574 460H3761V167Z"/></symbol>
+<path id="type" fill-rule="evenodd" d="M0 2H34L49 64H52V2H86V64H89L105 2H139L116 76L140 156H103L89 91H86V156H52V91H49L34 156H-2L22 76Z M146 2H221V33H182V62H216V92H182V125H222V156H146Z M321 62H284V40C284 32 283 29 275 29C269 29 267 33 267 40V118C267 126 270 129 276 129C283 129 285 125 285 118V94H321V117Q321 158 276 158Q230 158 230 118V40Q230 0 276 0Q321 0 321 40Z M326 2H418V34H390V156H354V34H326Z M426 2H462V56H475Q517 56 517 95V117Q517 156 477 156H426Z M462 85V127H470Q481 127 481 117V95Q481 85 470 85Z"/>
+<linearGradient id="paint" x1="0" x2="0.65" y1="1" y2="0"><stop stop-color="#a6b6b1"/><stop offset=".5" stop-color="#d3dfd7"/><stop offset="1" stop-color="#ecf5ec"/></linearGradient>
+<filter id="wear" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".33" numOctaves="3" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -5.9" result="flecks"/>
+<feTurbulence type="fractalNoise" baseFrequency=".037 .073" numOctaves="4" result="flaking"/>
+<feColorMatrix in="flaking" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  13 0 0 0 -8.25" result="chips"/>
+<feComposite in="chips" in2="flecks" operator="over" result="wearMap"/>
+<feComposite in="SourceGraphic" in2="wearMap" operator="out"/></filter>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2V15M6.5 10l5.5 5.5 5.5-5.5M3 15v6h18v-6" stroke="currentColor" stroke-width="2.4" fill="none"/></symbol>
+<symbol id="wave" viewBox="0 0 45 32"><path d="M0 17H6V8H11V25H16V2H21V30H26V11H31V23H36V16H45" stroke="currentColor" stroke-width="4" fill="none"/></symbol>
+</defs></svg>
+<header class="wrap">
+<a class="brand" lang="en" aria-label="Patch34" href="../index.html" title="Unnecessary Instruments"><svg aria-hidden="true"><use href="#wave"/></svg><svg class="wordmark" aria-hidden="true"><use href="#patch34"/></svg></a>
+<nav><a href="#how" data-en="How to play">Как играть</a><a href="#install" data-en="Install">Установка</a></nav>
+<div id="languages"><button lang="ru">RU</button><span>/</span><button lang="en">EN</button></div>
+</header>
+<main>
+<div class="workbench">
+<section class="wrap hero">
+<div class="intro">
+<div class="eyebrow"><b>JSFX</b><span data-en="8-bit synth for REAPER">8-битный синтезатор для REAPER</span></div>
+<h1 aria-label="ЖЕСТЬ / ZHEST">
+<svg viewBox="-4 -2 530 171" aria-hidden="true"><g filter="url(#wear)"><use href="#type" fill="url(#paint)"/></g></svg>
+</h1>
+<p data-en="A synth in a tin can. Three minutes of playing time. Coffee breaks are free.">Синтезатор в консервной банке. Три минуты игры. Перерыв на кофе за счёт заведения.</p>
+<div class="actions">
+<button class="cta" id="play"><i></i><span data-en="Play demo">Слушать демо</span></button>
+<a class="cta outline" href="https://github.com/patch-34/zhest/releases/download/v1.2.5/ZHEST_1.2.5.zip" download><svg><use href="#down"/></svg><span data-en="Get JSFX">Скачать JSFX</span></a>
+</div>
+</div>
+<div class="product">
+<div id="tin" lang="en">
+<img data-first fetchpriority="high" src="board.7ab5d8652178542e.webp" width="1774" height="887" draggable="false" alt="ЖЕСТЬ / ZHEST">
+<svg id="overlay" viewBox="0 0 680 340" aria-hidden="true"></svg>
+<div id="hardware"></div>
+</div>
+<div id="note"><span data-en="Don’t press!">Только не эту!</span><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M5 77Q70 92 79 6M61 23L79 4L91 31M64 24L78 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<output id="hint" lang="en"></output>
+</div>
+</section>
+<section class="wrap console" id="keyboard">
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<div class="prompt"><strong data-en="Your turn">Твоя очередь</strong><span data-en="Click or use your keyboard">Жми мышкой или на клавиатуре</span></div>
+<div id="keys" lang="en"></div>
+<div class="cell"><div><div class="battery"><div></div></div><b id="charge">100%</b></div><button id="drain" data-en="Drain to 9%">Посадить до 9%</button></div>
+</section>
+</div>
+<section class="wrap manual" id="how">
+<div class="select">
+<h2 data-en="How to play">Как играть</h2>
+<div class="cases"><span data-en="Case">Корпус</span><button data-en="Board">Плата</button><button data-en="Radio">Радио</button><button data-en="Tape">Кассета</button></div>
+</div>
+<div class="guide">
+<div>
+<svg viewBox="0 0 110 70"><g stroke="currentColor" stroke-width="3" fill="#455355"><rect x="5" y="29" width="27" height="30" rx="5"/><rect x="74" y="29" width="27" height="30" rx="5"/><rect x="39" y="10" width="27" height="30" rx="5"/><g fill="#889998"><rect x="5" y="23" width="27" height="30" rx="5"/><rect x="74" y="23" width="27" height="30" rx="5"/><rect x="39" y="4" width="27" height="30" rx="5"/></g></g></svg>
+<h3 data-en="Three mystery switches">Три светлые кнопки</h3><p id="switchInfo"></p>
+</div>
+<div>
+<svg viewBox="0 0 110 70"><g fill="currentColor"><circle cx="33" cy="33" r="30"/><circle cx="87" cy="43" r="20"/></g><path d="M15 18L26 27M91 35L95 28" stroke="#0b1419" stroke-width="4"/><path d="M8 55Q28 78 56 58M74 60Q88 71 102 59" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+<h3 data-en="Two knobs">Две крутилки</h3><p data-en="Drag up or down. The big one controls volume. The little one decides how long the note takes to leave.">Тяни вверх или вниз. Большая меняет громкость, маленькая решает, как долго нота будет прощаться.</p>
+</div>
+<div>
+<svg viewBox="0 0 110 70"><g stroke="currentColor" stroke-width="3"><ellipse cx="49" cy="40" rx="35" ry="25" fill="#384646"/><ellipse cx="49" cy="34" rx="35" ry="25" fill="#748582"/><ellipse cx="49" cy="34" rx="27" ry="20" fill="#652328"/><ellipse cx="49" cy="27" rx="27" ry="20" fill="#bf3932"/><path d="M84 19L97 7M86 29L107 25M78 12L83 1"/></g><path d="M31 26Q34 18 44 17" stroke="#ffbca6" stroke-width="4" fill="none"/></svg>
+<h3 data-en="The red one">Та самая красная</h3><p data-en="Hold it during the demo. The tune drops an octave and starts to hiccup. Let go if anyone walks in.">Зажми во время демо. Мелодия съедет на октаву вниз и начнёт икать. Если кто-то войдёт, отпусти.</p>
+</div>
+</div>
+<div class="warning"><svg viewBox="0 0 70 65" aria-hidden="true"><path d="M35 4L66 61H4Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="5"/><path d="M34 19L22 40H34L31 55L47 32H36L43 19Z" fill="currentColor"/></svg><div><h3 data-en="Known issue. We’re keeping it.">Неисправность устранению не подлежит</h3><p data-en="Only the notes and their tails use power. Below 30% the pitch wanders. At zero you get a rather convincing rest.">Заряд тратится, пока звучат ноты и их хвосты. Ниже 30% ноты плывут. На нуле получается очень убедительная пауза.</p><p id="resetInfo"></p></div><button id="low"><span data-en="Hear the battery run down">Послушать разряд</span></button></div>
+</section>
+<section id="install"><div class="wrap setup">
+<div><h2 data-en="Install in REAPER">Установка в REAPER</h2>
+<a class="cta" href="https://github.com/patch-34/zhest/releases/download/v1.2.5/ZHEST_1.2.5.zip" download><svg><use href="#down"/></svg><span data-en="Download ZHEST">Скачать «Жесть»</span></a><small data-en="Free · JSFX 1.2.5 · ZIP · 8.4&nbsp;MB">Бесплатно · JSFX 1.2.5 · ZIP · 8,4&nbsp;МБ</small></div>
+<div><p data-en="In REAPER, open <b>Options → Show REAPER resource path in explorer/finder</b>.">В REAPER выбери <b>Options → Show REAPER resource path in explorer/finder</b>.</p><p data-en="Unzip the archive and copy the entire <b>ZHEST</b> folder into <b>Effects</b>. Restart REAPER and search for <b>ZHEST</b> in the FX browser.">Распакуй архив и скопируй папку <b>ZHEST</b> целиком в <b>Effects</b>. Перезапусти REAPER и найди <b>ZHEST</b> в списке FX.</p><p data-en="Try <b>Sprat.RPP</b> for a five-can band or <b>Low_Battery.RPP</b> for one can with 9% left.">Внутри два проекта. В <b>Sprat.RPP</b> играет ансамбль из пяти банок. В <b>Low_Battery.RPP</b> банка одна, и у неё осталось 9%.</p></div>
+</div></section>
+<div id="shelf" class="wrap shelf-note">
+  <strong data-en="There’s more on the shelf.">На полке есть и другие инструменты.</strong>
+  <a class="discover" href="../index.html?lang=en" data-en="Explore other instruments →">Посмотреть остальные →</a>
+</div>
+</main>
+<footer class="wrap"><a class="brand" lang="en" aria-label="Patch34" href="https://github.com/patch-34"><svg aria-hidden="true"><use href="#wave"/></svg><svg class="wordmark" aria-hidden="true"><use href="#patch34"/></svg></a><span data-en="Also by Patch34 · ">Ещё от Patch34 · </span><a href="../bitreed/index.html">Bitreed Pocket Garden</a></footer>
+<dialog id="settings" lang="en"><form method="dialog"><button id="close" aria-label="Close">×</button></form><h3>Under the lid</h3><section></section></dialog>
+</body></html>
