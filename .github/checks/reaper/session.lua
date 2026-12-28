@@ -11,7 +11,12 @@ local function yes() return true end
 local function zero() return 0 end
 reaper = {
   GetGlobalAutomationOverride = function() return -1 end,
-  file_exists = function(p) return p == root.."Timeline.RPP" or p == os.getenv("HOME").."/ZHEST-Checks/mock.RPP" end,
+  file_exists = function(p)
+    local f=io.open(p, "rb")
+    if not f then return false end
+    f:close()
+    return true
+  end,
   EnumInstalledFX = function(i) return fx[i+1] ~= nil, fx[i+1] end,
   EnumProjects = function() return tab, "" end,
   Main_OnCommand = function(n) assert(n==40859) tab=2 end,
