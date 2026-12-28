@@ -1,12 +1,12 @@
 # ЖЕСТЬ · ZHEST
 
-**Восьмибитный синтезатор в консервной банке для REAPER.** Работает три минуты. Две, если минуту думать, что сыграть.
+**Восьмибитный синтезатор в консервной банке для REAPER.** Три минуты игры. Перерыв на кофе за счёт заведения.
 
-[Поиграть в браузере](https://zhest.patch-34.chatgpt.site/) · [Скачать 1.2.4](https://github.com/patch-34/zhest/raw/main/downloads/ZHEST_1.2.4.zip) · [ReaPack](#reapack) · [English](README.md)
+[Поиграть в браузере](https://zhest.patch-34.chatgpt.site/) · [Скачать 1.2.5](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/downloads/ZHEST_1.2.5.zip) · [ReaPack](#reapack) · [English](README.md)
 
 <a href="https://zhest.patch-34.chatgpt.site/"><img src="media/board.png" width="680" alt="Жесть в корпусе «Плата». Маленькая жёлтая кнопка возвращает заряд."></a>
 
-Батарейка садится даже в тишине. Ниже 30% ноты плывут. На нуле банка замолкает, а маленькая кнопка начинает мигать. Нажми её в любой момент, чтобы вернуть 100%. Если успеешь до отключения, зажатая нота плавно вернётся в строй. Если опоздаешь, сыграй ноту заново.
+Батарейка садится, пока звучат ноты, включая затухание. Аккорд стоит столько же, сколько одна нота той же длины. В паузах заряд сохраняется. Ниже 30% ноты плывут. На нуле банка замолкает, а маленькая кнопка начинает мигать. Нажми её в любой момент, чтобы вернуть 100%. Если успеешь до отключения, зажатая нота плавно вернётся в строй. Если опоздаешь, сыграй ноту заново.
 
 **Отключить разряд нельзя.** У каждой банки свой заряд, который сохраняется вместе с проектом. При офлайн-рендере батарейка тоже садится.
 
@@ -20,6 +20,8 @@
 
 ## ReaPack
 
+This branch contains the 1.2.5 test build. ReaPack installs the published version. To test 1.2.5, back up your existing `ZHEST.jsfx` outside Effects and replace just that file with the one from the ZIP.
+
 1. Если уже ставил Bitreed из репозитория Patch34, выбери **Extensions → ReaPack → Synchronize packages**. Иначе установи [ReaPack](https://reapack.com/) и вставь ссылку в **Extensions → ReaPack → Import repositories**.
 
    ```text
@@ -31,7 +33,7 @@
 
 ## Установка вручную
 
-Распакуй [ZHEST 1.2.4](https://github.com/patch-34/zhest/raw/main/downloads/ZHEST_1.2.4.zip). В REAPER выбери **Options → Show REAPER resource path in explorer/finder**. Скопируй папку `ZHEST` целиком в `Effects` и перезапусти REAPER.
+Распакуй [ZHEST 1.2.5](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/downloads/ZHEST_1.2.5.zip). В REAPER выбери **Options → Show REAPER resource path in explorer/finder**. Скопируй папку `ZHEST` целиком в `Effects` и перезапусти REAPER.
 
 Выбери один способ установки. Если уже используешь ручную версию в проекте, сохрани её путь. Перед переездом на ReaPack сделай копию проекта.
 
@@ -41,8 +43,8 @@
 
 | Установка | Sprat | Low Battery |
 | --- | --- | --- |
-| ReaPack | [Sprat.RPP](https://github.com/patch-34/zhest/raw/main/ReaPack_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/main/ReaPack_Demos/Low_Battery.RPP) |
-| Вручную | [Sprat.RPP](https://github.com/patch-34/zhest/raw/main/Manual_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/main/Manual_Demos/Low_Battery.RPP) |
+| ReaPack | [Sprat.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/ReaPack_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/ReaPack_Demos/Low_Battery.RPP) |
+| Вручную | [Sprat.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/Manual_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/Manual_Demos/Low_Battery.RPP) |
 
 У этих версий разные пути к инструменту. В ZIP лежат проекты для ручной установки.
 

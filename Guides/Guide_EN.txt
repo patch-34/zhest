@@ -1,4 +1,4 @@
-ZHEST (Battery) 1.2.4   /   Patch34
+ZHEST (Battery) 1.2.5   /   Patch34
 An 8-bit JSFX synth for REAPER. Batteries included. Briefly.
 
 INSTALL
@@ -49,8 +49,9 @@ through minor, major, fifth with octave and off. Bit depth cycles through
 
 BATTERY
 
-One charge lasts three minutes, even in silence, with the transport
-stopped or the panel closed. Pitch drifts below 30%. At zero the synth
+One charge lasts three minutes of playing time, including note releases.
+Chords count once. Pauses are free. Live MIDI and the test note use
+charge even when the transport is stopped. Pitch drifts below 30%. At zero the synth
 falls silent and the recharge button flashes.
 
 Press the recharge button at any time to restore 100%. A held note
@@ -59,5 +60,5 @@ and play a new note. Recharging preserves settings and manual glitch.
 
 The battery cannot be disabled. Its charge is saved with the project.
 It stays put while the project is closed. Offline renders consume charge
-according to audio duration. To capture a live recharge, record the
+only while notes sound. To capture a live recharge, record the
 track output in real time.

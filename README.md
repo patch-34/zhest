@@ -1,12 +1,12 @@
 # ZHEST · ЖЕСТЬ
 
-**An 8-bit synth in a tin can for REAPER.** Runs for three minutes. Two if you spend a minute deciding what to play.
+**An 8-bit synth in a tin can for REAPER.** Three minutes of playing time. Coffee breaks are free.
 
-[Play it in your browser](https://zhest.patch-34.chatgpt.site/?lang=en) · [Download 1.2.4](https://github.com/patch-34/zhest/raw/main/downloads/ZHEST_1.2.4.zip) · [ReaPack](#reapack) · [Русский](README_RU.md)
+[Play it in your browser](https://zhest.patch-34.chatgpt.site/?lang=en) · [Download 1.2.5](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/downloads/ZHEST_1.2.5.zip) · [ReaPack](#reapack) · [Русский](README_RU.md)
 
 <a href="https://zhest.patch-34.chatgpt.site/?lang=en"><img src="media/board.png" width="680" alt="ZHEST in its Board case. The little yellow button recharges it."></a>
 
-The battery drains even in silence. Below 30%, the pitch starts to wander. At zero, the synth goes quiet and the little button flashes. Press it any time to restore a full charge. If you catch it in time, a held note slides back into tune. Otherwise, play the note again.
+The battery drains while notes sound, including release tails. A chord costs as much as one note of the same length. Silent gaps cost nothing. Below 30%, the pitch starts to wander. At zero, the synth goes quiet and the little button flashes. Press it any time to restore a full charge. If you catch it in time, a held note slides back into tune. Otherwise, play the note again.
 
 **You can't turn the battery off.** Each instance saves its own charge with the project. Offline rendering also uses battery power.
 
@@ -20,6 +20,8 @@ The battery drains even in silence. Below 30%, the pitch starts to wander. At ze
 
 ## ReaPack
 
+This branch contains the 1.2.5 test build. ReaPack installs the published version. To test 1.2.5, back up your existing `ZHEST.jsfx` outside Effects and replace just that file with the one from the ZIP.
+
 1. If you already have Bitreed from Patch34, run **Extensions → ReaPack → Synchronize packages**. Otherwise, install [ReaPack](https://reapack.com/) and paste this URL into **Extensions → ReaPack → Import repositories**.
 
    ```text
@@ -31,7 +33,7 @@ The battery drains even in silence. Below 30%, the pitch starts to wander. At ze
 
 ## Manual installation
 
-Extract [ZHEST 1.2.4](https://github.com/patch-34/zhest/raw/main/downloads/ZHEST_1.2.4.zip). In REAPER, open **Options → Show REAPER resource path in explorer/finder**. Copy the entire `ZHEST` folder into `Effects` and restart REAPER.
+Extract [ZHEST 1.2.5](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/downloads/ZHEST_1.2.5.zip). In REAPER, open **Options → Show REAPER resource path in explorer/finder**. Copy the entire `ZHEST` folder into `Effects` and restart REAPER.
 
 Choose one installation method. If you already use the manual version in a project, keep its path intact. Back up the project before changing how you install it.
 
@@ -41,8 +43,8 @@ Choose one installation method. If you already use the manual version in a proje
 
 | Installation | Sprat | Low Battery |
 | --- | --- | --- |
-| ReaPack | [Sprat.RPP](https://github.com/patch-34/zhest/raw/main/ReaPack_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/main/ReaPack_Demos/Low_Battery.RPP) |
-| Manual ZIP | [Sprat.RPP](https://github.com/patch-34/zhest/raw/main/Manual_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/main/Manual_Demos/Low_Battery.RPP) |
+| ReaPack | [Sprat.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/ReaPack_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/ReaPack_Demos/Low_Battery.RPP) |
+| Manual ZIP | [Sprat.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/Manual_Demos/Sprat.RPP) | [Low_Battery.RPP](https://github.com/patch-34/zhest/raw/jsfx-1.2.5/Manual_Demos/Low_Battery.RPP) |
 
 The two installations use different paths. The ZIP contains the manual projects.
 

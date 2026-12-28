@@ -2,7 +2,7 @@ name: JSFX battery checks
 on:
   push:
     branches: [jsfx-1.2.5, main]
-    paths: ['ZHEST/**', '.github/checks/jsfx/**', '.github/workflows/jsfx.yml', 'SHA256SUMS']
+    paths: ['downloads/**', 'Guides/**', 'Manual_Demos/**', 'ZHEST/**', '.github/checks/jsfx/**', '.github/workflows/jsfx.yml', 'SHA256SUMS']
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,18 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Verify packaged JSFX, images, guides and demos
+        run: |
+          sha256sum --check SHA256SUMS
+          zip=downloads/ZHEST_1.2.5.zip
+          sha256sum "$zip"
+          unzip -t "$zip"
+          for source in ZHEST/* Guides/Guide_*.txt; do
+            unzip -p "$zip" "$source" | cmp "$source" -
+          done
+          for demo in Manual_Demos/{Low_Battery,Sprat}.RPP; do
+            unzip -p "$zip" "${demo##*/}" | cmp "$demo" -
+          done
       - uses: actions/checkout@v6
         with:
           repository: jpcima/ysfx
