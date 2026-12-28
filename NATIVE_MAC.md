@@ -1,8 +1,14 @@
-# ZHEST Native 0.2.0 · AU + VST3 for macOS
+# ZHEST Native 0.3.0 · AU + VST3 for macOS
 
-Experimental C++17 port of ZHEST (Battery) 1.2.4 in the `native-mac` branch. The JSFX and its ReaPack installation are independent. This is a local development build. The AU and VST3 embed the three original PNG panels. The 16 existing sound parameters keep their IDs. Case is a new, independent choice saved with each instance.
+Experimental C++17 port of ZHEST (Battery) 1.2.4 in the `native-mac` branch. The JSFX and its ReaPack installation are independent. This is a local development build. The AU and VST3 embed the three original PNG panels. The 16 existing sound parameters keep their IDs. Case is an independent choice saved with each instance.
 
 [Инструкция по-русски](#сборка-на-маке)
+
+## Battery in 0.3.0
+
+Each instance has 180 seconds of playing time. MIDI notes and the built-in test note use charge through the end of their envelopes, including Release. Overlapping notes count once per frame. A held key at zero sustain stops using charge when the envelope reaches zero. A silent track, an idle host and time away from a saved project cost nothing. A live keyboard still uses charge with the transport stopped. The meter measures synthesis before the DAW mixer, so lowering a track fader does not pause it.
+
+The plug-in reads the same `chargeSeconds` field as 0.2.0. Reloading preserves the saved amount. The low-battery threshold remains 54 seconds. See the [REAPER test session](Checks/0.3.0/README.md).
 
 ## Native editor
 
@@ -14,7 +20,7 @@ These images come from the [JUCE editor check](https://github.com/patch-34/zhest
 | **Tape** | **Inside the lid** |
 | ![Tape](media/native-0.2.0/Tape.jpg) | ![Inside](media/native-0.2.0/Inside.jpg) |
 
-## From 0.1.0
+## Updating from 0.1.0 or 0.2.0
 
 Close the host. Run these commands in the existing checkout and press **y** to install.
 
@@ -52,7 +58,7 @@ Restart the host, rescan and look for **P34 ZHEST**. In REAPER, check that the V
 
 ## Сборка на Маке
 
-**Если у тебя уже есть 0.1.0**, закрой DAW и выполни этот блок в Терминале. Подтверди установку клавишей **y** и нажми Enter. Предыдущие версии обоих плагинов сохранятся в `~/Library/Application Support/patch34/ZHEST/Backups/`.
+**Если у тебя уже есть 0.1.0 или 0.2.0**, закрой DAW и выполни этот блок в Терминале. Подтверди установку клавишей **y** и нажми Enter. Предыдущие версии обоих плагинов сохранятся в `~/Library/Application Support/patch34/ZHEST/Backups/`.
 
 ```bash
 cd "$HOME/ZHEST-native-mac" &&
@@ -74,6 +80,12 @@ bash "$HOME/ZHEST-native-mac/Native/Install.command"
 4. Запусти REAPER и найди **P34 ZHEST** в FX. Если список не обновился, запусти повторное сканирование новых плагинов. Каждую версию проверяй по очереди в новом проекте.
 
 Если в REAPER видна только версия AU, в Preferences → Plug-ins → VST добавь через Edit path list пользовательскую папку `~/Library/Audio/Plug-Ins/VST3`. Сохрани остальные пути и запусти поиск новых плагинов.
+
+### Как расходуется заряд с версии 0.3.0
+
+У каждого экземпляра есть 180 секунд звучания. В паузах между нотами и на пустых участках проекта заряд сохраняется. Пока звучит хотя бы один голос, включая хвост Release, расход идёт с обычной скоростью. Аккорд расходует столько же, сколько одна нота той же длительности. При нулевом Sustain расход прекращается, когда огибающая дошла до нуля.
+
+Живая игра с клавиатуры при остановленном транспорте и тестовая нота тоже расходуют заряд. Фейдер дорожки находится после инструмента и на расход не влияет. Старые проекты открываются с тем зарядом, который был в них сохранён. [Проверка в REAPER на четырёх дорожках](Checks/0.3.0/README.md).
 
 ### Как открыть крышку
 
