@@ -13,10 +13,11 @@ jobs:
       - name: Inspect the deployed synth logic and battery help
         run: |
           cd "$RUNNER_TEMP"
-          for path in engine.js app.js index.html; do
+          for path in index.html shelf backup; do
             url="https://unnecessary-instruments.patch34.workers.dev/zhest/$path"
             if [[ "$path" == index.html ]]; then url="https://unnecessary-instruments.patch34.workers.dev/zhest/"; fi
-            if [[ "$path" == app.js ]]; then url="$url?v=8f32e806a9cd018a"; fi
+            if [[ "$path" == shelf ]]; then url="https://unnecessary-instruments.patch34.workers.dev/"; fi
+            if [[ "$path" == backup ]]; then url="https://zhest.patch-34.chatgpt.site/local.html"; fi
             curl -fsSL --max-time 35 --retry 2 -o "$path" "$url"
             sha256sum "$path"
             python3 - "$path" <<'PY'
@@ -25,7 +26,7 @@ jobs:
           s=pathlib.Path(file).read_text()
           print('ZWEB',file,len(s))
           for n,l in enumerate(s.splitlines()):
-              if file=='index.html' and not re.search('три минут|three min|battery|заряд|тишин|silence|1.2.4|садится|power|батаре|coffee|паузы|engine.js|app.js|\b180\b|[.]zip',l,re.I): continue
-              if len(l)<12000: print('PLAYER',file,n,json.dumps(l,ensure_ascii=False))
+              if file!='index.html' and not re.search('zhest|жив|three min|drains|тишин|батаре|<script|1.2.4',l,re.I): continue
+              if len(l)<12000: print('PLAYER',file,n,json.dumps(l if file=='index.html' else l[:390],ensure_ascii=False))
           PY
           done
