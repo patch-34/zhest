@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
@@ -19,24 +19,19 @@ jobs:
         run: cmake --build build-lab -j 3 --target ZhestLab_CLAP
       - name: Verify both slices and create a test package
         run: |
-          src="$(find build-lab -type d -name 'P34 ZHEST Lab.clap' -print -quit)"
-          test -n "$src"
-          mkdir -p payload dist
-          file="P34 ZHEST Lab.clap"
-          ditto "$src" "payload/$file"
-          binary="payload/$file/Contents/MacOS/P34 ZHEST Lab"
-          lipo "$binary" -archs
-          lipo "$binary" -verify_arch x86_64 arm64
-          codesign --force --sign - --timestamp=none "payload/$file"
-          codesign --verify --all-architectures --strict "payload/$file"
-          ditto -c -k --keepParent "payload/$file" dist/P34_ZHEST_Lab_0.1.0_macOS.zip
-          cp -R build-lab/_deps/clapext-src/clap-libs/clap/include dist/
-          find build-lab/_deps/clapext-src -maxdepth 1 -iname "licen*" -exec cp {} dist/ \;
-          cd dist
-          shasum -a 256 *.zip
+          bash Native/Lab/Package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ZHEST-CLAP-test
           path: dist/
           retention-days: 7
           if-no-files-found: error
+      - name: Check the installed CLAP on this temporary Mac
+        run: |
+          installer -pkg "$PWD/dist/patch34_ZHEST_Lab_0.1.0_CLAP.pkg" -target CurrentUserHomeDirectory
+          bundle="$HOME/Library/Audio/Plug-Ins/CLAP/P34 ZHEST Lab.clap"
+          codesign --verify --all-architectures --strict "$bundle"
+          xcrun clang++ -x objective-c++ -std=c++17 -Ibuild-lab/_deps/clapext-src/clap-libs/clap/include Native/Lab/Probe.cpp -framework Cocoa -o probe
+          ./probe "$bundle"
+      - name: Test contact timing
+        run: clang++ -std=c++17 -O2 Native/Lab/Test.cpp -o check && ./check
