@@ -26,6 +26,23 @@ with tempfile.TemporaryDirectory() as tmp:
     run("uname", "-m")
     run("shasum", "-a", "256", pkg)
     run("installer", "-dominfo", "-pkg", pkg)
+    # Check discovery after a normal installation before moving any bundles.
+    run(*installer)
+    for path in targets.values():
+        assert path.is_dir(), path
+    print("PASS installed both defaults", flush=True)
+    import time
+    for attempt in range(6):
+        if b"Zhst" in subprocess.check_output(["auval", "-a"]):
+            break
+        if not attempt:
+            run("touch", targets["au"], targets["au"].parent)
+            # Refresh the disposable runner's cached Audio Units. Never in the installer.
+            subprocess.run(["killall", "-9", "-u", subprocess.check_output(["id", "-un"], text=True).strip(), "AudioComponentRegistrar"], check=False)
+        time.sleep(4)
+    run("auval", "-v", "aumu", "Zhst", "Ptch")
+    for path in targets.values():
+        shutil.move(str(path), str(temp / ("first-" + path.name)))
     for selected in ({"au"}, {"vst3"}, {"au","vst3"}):
         opts = []
         if len(selected) == 1:
@@ -77,12 +94,3 @@ int main(int argc, char** argv) {
     run("xcrun", "clang++", "-std=c++17", ".github/checks/render-au.cpp",
         "-o", temp / "render-au", "-framework", "AudioToolbox", "-framework", "CoreFoundation", "-framework", "AudioUnit")
     run(temp / "render-au", targets["au"])
-    import time
-    for attempt in range(5):
-        if b"Zhst" in subprocess.check_output(["auval","-a"]):
-            break
-        if not attempt:
-            run("touch", targets["au"], targets["au"].parent)
-            subprocess.run(["killall", "-u", os.environ["USER"], "AudioComponentRegistrar"], check=False)
-        time.sleep(3)
-    run("auval", "-v", "aumu", "Zhst", "Ptch")
