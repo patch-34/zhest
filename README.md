@@ -1,5 +1,7 @@
 # ZHEST · ЖЕСТЬ
 
+> **clap-lab · 0.1.0** · [Dying Voices · Умирающие голоса](CLAP_LAB.md) · Experimental CLAP for macOS. [REAPER test project](Lab/P34_ZHEST_Dying_Voices.RPP)
+
 > **native-mac · 0.3.0** — [Universal test installer and local builds · Установщик AU и VST3 и сборка](NATIVE_MAC.md). The downloads below contain the original JSFX.
 
 **An 8-bit synth in a tin can for REAPER.** Runs for three minutes. Two if you spend a minute deciding what to play.

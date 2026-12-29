@@ -1,0 +1,46 @@
+<REAPER_PROJECT 0.1 "7.86/OSX64" 0
+  RIPPLE 0
+  AUTOXFADE 1
+  TEMPO 120 4 4
+  TIMELOCKMODE 1
+  SAMPLERATE 48000 0 0
+  ZOOM 34 0 0
+  VZOOMEX 8 0
+  CURSOR 0
+  LOOP 0
+  REPEAT 0
+  MARKER 1 0 "1  |  SHIFT + RECHARGE" 0 0 1
+  MARKER 2 1 "HOLD" 0 0 1
+  MARKER 3 11.5 "VOICE 2" 0 0 1
+  MARKER 4 14.4 "VOICE 3" 0 0 1
+  MARKER 5 16 "RECHARGE HERE" 0 0 1
+  MARKER 6 19 "OR LET IT DIE" 0 0 1
+  <TRACK
+    NAME "Add FX   /   CLAPi   P34 ZHEST Lab"
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    TRACKHEIGHT 143 0 0
+    <ITEM
+      POSITION 1
+      LENGTH 22
+      LOOP 0
+      NAME "Dying Voices    /    A2   E3   C4   G4"
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 2d 54
+        E 0 90 34 54
+        E 0 90 3c 54
+        E 0 90 43 54
+        E 40320 80 2d 00
+        E 0 80 34 00
+        E 0 80 3c 00
+        E 0 80 43 00
+        E 1920 b0 7b 00
+      >
+    >
+  >
+>
