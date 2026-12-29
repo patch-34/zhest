@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>patch34 · P34 ZHEST @VERSION@ · Universal test</title>
+  <options customize="always" require-scripts="false" hostArchitectures="arm64,x86_64" />
+  <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false" />
+  <allowed-os-versions><os-version min="12.0"/></allowed-os-versions>
+  <welcome file="Welcome.txt" mime-type="text/plain" />
+  <choices-outline>
+    <line choice="au"/>
+    <line choice="vst3"/>
+  </choices-outline>
+  <choice id="au" title="Audio Unit (AU)" description="P34 ZHEST.component for Logic Pro, GarageBand and REAPER. Installs in ~/Library/Audio/Plug-Ins/Components." start_selected="true">
+    <pkg-ref id="com.patch34.zhest.pkg.au"/>
+  </choice>
+  <choice id="vst3" title="VST3" description="P34 ZHEST.vst3 for REAPER, Cubase and other VST3 hosts. Installs in ~/Library/Audio/Plug-Ins/VST3." start_selected="true">
+    <pkg-ref id="com.patch34.zhest.pkg.vst3"/>
+  </choice>
+  <pkg-ref id="com.patch34.zhest.pkg.au" version="@VERSION@">#au.pkg</pkg-ref>
+  <pkg-ref id="com.patch34.zhest.pkg.vst3" version="@VERSION@">#vst3.pkg</pkg-ref>
+</installer-gui-script>

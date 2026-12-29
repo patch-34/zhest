@@ -1,0 +1,51 @@
+name: ZHEST Universal test installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [native-mac]
+    paths:
+      - '.github/workflows/zhest-universal.yml'
+      - 'Native/Package.command'
+      - 'Native/Packaging/**'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Identify build inputs
+        id: inputs
+        run: |
+          key=$(xcodebuild -version | shasum | cut -c1-12)
+          echo "key=zhest-fat-v1-$key-${{ hashFiles('Native/*.h','Native/*.cpp','Native/CMakeLists.txt','Native/Universal.command','ZHEST/*.png') }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        id: cached
+        with:
+          path: Native/build-universal/product.tar
+          key: ${{ steps.inputs.outputs.key }}
+      - name: Compile both architectures and check the engine
+        if: steps.cached.outputs.cache-hit != 'true'
+        run: |
+          bash Native/Universal.command
+          cd Native/build-universal
+          tar cf product.tar Zhest_artefacts/Release CheckEngine
+      - uses: actions/cache/save@v5
+        if: steps.cached.outputs.cache-hit != 'true'
+        with:
+          path: Native/build-universal/product.tar
+          key: ${{ steps.inputs.outputs.key }}
+      - name: Restore cached plug-ins
+        if: steps.cached.outputs.cache-hit == 'true'
+        run: cd Native/build-universal && tar xf product.tar
+      - name: Build unsigned package and inspect its choices
+        run: bash Native/Package.command
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patch34-ZHEST-Universal-test
+          path: Native/build-universal/dist/*
+          if-no-files-found: error
+          retention-days: 7

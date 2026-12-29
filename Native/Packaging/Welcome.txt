@@ -1,0 +1,12 @@
+P34 ZHEST     /     patch34
+
+Universal test build for Intel and Apple silicon
+macOS 12 or later · Current user only
+
+Quit all audio hosts before continuing. Both formats are selected by default. Leave only the formats you want to install checked.
+
+This test replaces each selected P34 ZHEST plug-in in your home Library. To keep your current builds, back them up outside your plug-in folders first. Unchecked formats stay as they are.
+
+After installation, restart your host and rescan for P34 ZHEST. In REAPER, include ~/Library/Audio/Plug-Ins/VST3 in the VST search paths.
+
+This installer is unsigned and has not been notarized.
