@@ -14,7 +14,7 @@ component() {
     local bundle="$src/$format/$name" root="$work/$id" plist="$work/$id.plist"
     [[ $(plutil -extract CFBundleShortVersionString raw "$bundle/Contents/Info.plist") == "$version" ]]
     lipo -archs "$bundle/Contents/MacOS/P34 ZHEST"
-    lipo -verify_arch x86_64 arm64 "$bundle/Contents/MacOS/P34 ZHEST"
+    lipo "$bundle/Contents/MacOS/P34 ZHEST" -verify_arch x86_64 arm64
     codesign --verify --all-architectures --strict "$bundle"
     mkdir -p "$root"
     ditto "$bundle" "$root/$name"

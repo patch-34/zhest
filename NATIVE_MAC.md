@@ -4,6 +4,34 @@ Experimental C++17 port of ZHEST (Battery) 1.2.4 in the `native-mac` branch. The
 
 [Инструкция по-русски](#сборка-на-маке)
 
+## Universal installer · 0.3.0 test
+
+Use the **patch34-ZHEST-Universal-test** artifact from a successful [installer workflow](https://github.com/patch-34/zhest/actions/workflows/zhest-universal.yml). This is a temporary unsigned test package. There is no Developer ID signature or Apple notarization. The plug-ins have local ad hoc code signatures for Apple silicon.
+
+1. Quit all audio hosts. To keep your previous builds, copy the two bundles listed below outside your plug-in folders first. The package replaces selected bundles in place and makes no automatic backup.
+2. Extract the ZIP and open `patch34_ZHEST_0.3.0_Universal_test.pkg`. Choose **Audio Unit (AU)**, **VST3** or both. Only the current account is targeted. Unchecked formats are left in place.
+3. Reopen REAPER and rescan. The VST path must include `~/Library/Audio/Plug-Ins/VST3`. Look for **P34 ZHEST**. To undo, quit your hosts and replace only the selected plug-ins with the saved copies.
+
+For local packaging on macOS with Command Line Tools, CMake and Python 3, run the following from the checkout. The universal build targets macOS 12 or later. It lives separately from `Native/build`.
+
+```bash
+bash Native/Universal.command &&
+bash Native/Package.command
+```
+
+The installer and SHA-256 file appear in `Native/build-universal/dist/`. Neither command installs the package. CI runs installation tests only on disposable GitHub-hosted Macs. A local test does not exercise Gatekeeper's first-open checks on downloaded files.
+
+## Тестовый установщик для Intel и Apple Silicon
+
+Скачай ZIP **patch34-ZHEST-Universal-test** из успешного запуска [сборки установщика](https://github.com/patch-34/zhest/actions/workflows/zhest-universal.yml). Внутри лежат установщик без подписи Developer ID и файл с контрольной суммой. Пакет не проходил нотарификацию Apple.
+
+Закрой DAW. Если хочешь сохранить предыдущие сборки, скопируй их за пределы папок плагинов. Распакуй ZIP и открой файл `.pkg`. По умолчанию выбраны оба формата. Установщик заменит только выбранные плагины в домашней папке без автоматической резервной копии.
+
+- `~/Library/Audio/Plug-Ins/Components/P34 ZHEST.component`
+- `~/Library/Audio/Plug-Ins/VST3/P34 ZHEST.vst3`
+
+Перезапусти REAPER и проверь **P34 ZHEST** в списке FX. При необходимости повтори сканирование. Для отката закрой DAW и верни сохранённые копии на место.
+
 ## Battery in 0.3.0
 
 Each instance has 180 seconds of playing time. MIDI notes and the built-in test note use charge through the end of their envelopes, including Release. Overlapping notes count once per frame. A held key at zero sustain stops using charge when the envelope reaches zero. A silent track, an idle host and time away from a saved project cost nothing. A live keyboard still uses charge with the transport stopped. The meter measures synthesis before the DAW mixer, so lowering a track fader does not pause it.

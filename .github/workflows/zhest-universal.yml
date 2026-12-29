@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/zhest-universal.yml'
       - 'Native/Package.command'
+      - 'Native/Universal.command'
       - 'Native/Packaging/**'
 permissions:
   contents: read
@@ -49,3 +50,23 @@ jobs:
           path: Native/build-universal/dist/*
           if-no-files-found: error
           retention-days: 7
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: patch34-ZHEST-Universal-test
+          path: package
+      - name: Exercise the installer, VST3 entry point and Apple AU validation
+        run: |
+          (cd package && shasum -a 256 -c *.sha256)
+          python3 Native/Packaging/Verify.py package/*.pkg
