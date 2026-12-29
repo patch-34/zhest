@@ -366,7 +366,13 @@ public:
             case gainKnob: begin(z::output,(read(z::output)+48)/48); break;
             case bendButton: synth.pad.store(true); break;
             case audition: if (synth.secondsLeft()>0) synth.test.store(true); break;
-            case recharge: synth.charge.store(true); break;
+            case recharge:
+#ifdef ZHEST_DYING_VOICES
+                synth.charge.store(e.mods.isShiftDown()?18:e.mods.isAltDown()?54:180);
+#else
+                synth.charge.store(180);
+#endif
+                break;
             default:
                 if (pressed>=firstRow) {
                     int k=rows[pressed-firstRow].index;

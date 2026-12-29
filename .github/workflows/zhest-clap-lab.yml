@@ -1,0 +1,42 @@
+name: ZHEST CLAP Lab
+on:
+  push:
+    branches: [clap-lab]
+    paths: ['Native/**', '.github/workflows/zhest-clap-lab.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure universal build
+        run: cmake -S Native/Lab -B build-lab -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DCMAKE_OSX_ARCHITECTURES='x86_64;arm64'
+      - name: Compile CLAP
+        run: cmake --build build-lab -j 3 --target ZhestLab_CLAP
+      - name: Verify both slices and create a test package
+        run: |
+          src="$(find build-lab -type d -name 'P34 ZHEST Lab.clap' -print -quit)"
+          test -n "$src"
+          mkdir -p payload dist
+          file="P34 ZHEST Lab.clap"
+          ditto "$src" "payload/$file"
+          binary="payload/$file/Contents/MacOS/P34 ZHEST Lab"
+          lipo "$binary" -archs
+          lipo "$binary" -verify_arch x86_64 arm64
+          codesign --force --sign - --timestamp=none "payload/$file"
+          codesign --verify --all-architectures --strict "payload/$file"
+          ditto -c -k --keepParent "payload/$file" dist/P34_ZHEST_Lab_0.1.0_macOS.zip
+          cp -R build-lab/_deps/clapext-src/clap-libs/clap/include dist/
+          find build-lab/_deps/clapext-src -maxdepth 1 -iname "licen*" -exec cp {} dist/ \;
+          cd dist
+          shasum -a 256 *.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZHEST-CLAP-test
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error

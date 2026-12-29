@@ -1,6 +1,7 @@
 #pragma once
 // ZHEST 0.3.0. Native port of ZHEST/ZHEST.jsfx 1.2.4.
 // Audio-thread state. No JUCE dependency, allocation or wall clock calls.
+#include "FailingCell.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -15,6 +16,7 @@ constexpr double capacity = 180.0;
 
 class Engine {
     struct Voice {
+        Contact contact;
         int key=0, stage=0, seed=0x51d7;
         double velocity=0, phase=0, level=0, position=0, slope=0, pitch=0, last=0;
         uint64_t serial=0;
@@ -33,7 +35,7 @@ class Engine {
     double aInc=0, dInc=0, arpInc=0;
     int64_t ticks=0;
     int testLeft=0, recovering=0, recoverTime=1, rising=0, riseTime=1;
-    bool button=false;
+    bool button=false, failing=false;
     void kill() {
         voices.fill(Voice{}); down.fill(0); bends.fill(0);
         serial=0; testLeft=0;
@@ -50,6 +52,7 @@ class Engine {
             for (auto& v: voices) if (score(v)<score(*best)) best=&v;
         silence(*best);
         best->stage=1; best->key=k; best->serial=serial; best->velocity=velocity;
+        best->contact.start(k,serial);
         best->pitch=440*std::exp2(((k==preview ? 62 : (k&127))-69)/12.0)/sr;
     }
     void noteOn(int k,double v) {
@@ -85,7 +88,9 @@ class Engine {
             case 3: v.level=p[sustain]; break;
             case 4: if ((v.level-=v.slope)<=0) { v.level=0; v.stage=0; } break;
         }
+        const bool affected=failing && (ticks<54*sr || v.contact.downTime>0);
         double t=bends[v.key>>7];
+        if (affected) { v.contact.tick(seconds(),1/sr); t+=v.contact.bend; }
         if (p[arp]>=.5) {
             int n=int(v.position);
             if (n==1) t+=p[chord]==0 ? 4 : p[chord]==1 ? 3 : 7;
@@ -110,11 +115,17 @@ class Engine {
         } else val=2*ph-1-blep(ph,dt);
         if ((v.phase+=dt)>=1) v.phase-=1;
         if (p[crush]>=.5) val=std::floor((val+1)*steps*.5+.5)*2/steps-1;
+        if (affected) val=v.contact.colourSample(val)*v.contact.level;
         v.last=val*v.level*v.velocity;
         return v.last;
     }
 public:
-    Engine() { prepare(48000,capacity); }
+    explicit Engine(bool independentContacts=false) : failing(independentContacts) { prepare(48000,capacity); }
+    void setLowCharge(double duration) {
+        if (!ticks) kill();
+        ticks=std::llround(std::clamp(duration,0.,capacity)*sr);
+        recovering=rising=0;
+    }
     bool glitchActive() const { return sag>.16; }
     double seconds() const { return ticks/sr; }
     void resetVoices() { kill(); }
@@ -133,6 +144,7 @@ public:
     }
     void recharge() {
         if (ticks==0) kill();
+        if(failing) for(auto& v:voices) if(v.stage) v.contact.recover();
         fromPitch=detune; recovering=recoverTime;
         fromPower=power; rising=riseTime;
         ticks=std::llround(capacity*sr);
@@ -186,6 +198,7 @@ public:
                 +.30*std::sin(6.27*age)+.12*std::sin(26.51*age);
             detune=weak*(.38+1.55*weak)*wow-1.8*std::pow(weak,4);
             if (weak>.93) detune-=6*std::pow((weak-.93)/.07,3);
+            if (failing) detune*=.32; // leave room for the contacts to diverge
         } else if (recovering>0) {
             --recovering;
             detune=fromPitch*.5*(1-std::cos(pi*recovering/recoverTime));

@@ -59,13 +59,18 @@ double nowSeconds() {
 }
 
 class Processor final : public j::AudioProcessor {
+#ifdef ZHEST_DYING_VOICES
+    zhest::Engine engine{true};
+#else
     zhest::Engine engine;
+#endif
     std::array<std::atomic<float>*,zhest::count> raw{};
     std::atomic<double> published{zhest::capacity}, pending{-1};
     std::atomic<bool> resetRequested{false};
 public:
     APVTS params{*this,nullptr,"ZHEST",makeLayout()};
-    std::atomic<bool> test{false},charge{false},pad{false},sagVisible{false};
+    std::atomic<bool> test{false},pad{false},sagVisible{false};
+    std::atomic<int> charge{0};
     Processor() : AudioProcessor(BusesProperties().withOutput("Output",j::AudioChannelSet::stereo(),true)) {
         for (int i=0;i<zhest::count;++i) raw[i]=params.getRawParameterValue(specs[i].id);
     }
@@ -89,7 +94,7 @@ public:
     double secondsLeft() const {
         const double saved=pending.load();
         if (saved>=0) return saved;
-        if (charge.load()) return zhest::capacity;
+        if (const int request=charge.load()) return request;
         return published.load();
     }
     void prepareToPlay(double sr,int) override {
@@ -104,7 +109,9 @@ public:
         if (resetRequested.exchange(false)) engine.resetVoices();
         const double saved=pending.exchange(-1);
         if (saved>=0) engine.restore(saved);
-        if (charge.exchange(false)) engine.recharge();
+        const int request=charge.exchange(0);
+        if (request==180) engine.recharge();
+        else if (request) engine.setLowCharge(request);
         zhest::Params values{};
         for (int i=0;i<zhest::count;++i) values[i]=raw[i]->load();
         engine.set(values,pad.load());
@@ -140,7 +147,7 @@ public:
         double left=xml->getDoubleAttribute("chargeSeconds",zhest::capacity);
         if (!std::isfinite(left)) return;
         params.replaceState(j::ValueTree::fromXml(*xml));
-        test.store(false); pad.store(false); charge.store(false);
+        test.store(false); pad.store(false); charge.store(0);
         pending.store(std::clamp(left,0.,zhest::capacity));
     }
 };
